@@ -1,4 +1,4 @@
-import "dotenv/config";
+import "./lib/env.js";
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { Admin, contentModels } from "./models/index.js";

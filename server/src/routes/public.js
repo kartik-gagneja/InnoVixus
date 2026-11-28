@@ -2,14 +2,14 @@ import { Router } from "express";
 import multer from "multer";
 import path from "node:path";
 import crypto from "node:crypto";
+import { privateUploadsDirectory } from "../lib/storage.js";
 import { contentModels, Application, Inquiry, Subscriber } from "../models/index.js";
 import { applicationInput, inquiryInput, parseInput } from "../lib/validation.js";
 import { notifyTeam } from "../lib/email.js";
 
 const router = Router();
-const resumeDirectory = path.resolve("uploads", "private");
 const storage = multer.diskStorage({
-  destination: (req, file, done) => done(null, resumeDirectory),
+  destination: (req, file, done) => done(null, privateUploadsDirectory),
   filename: (req, file, done) => done(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`)
 });
 const resumeUpload = multer({

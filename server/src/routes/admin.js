@@ -5,6 +5,7 @@ import crypto from "node:crypto";
 import fs from "node:fs/promises";
 import { z } from "zod";
 import { allowRoles, requireAuth } from "../middleware/auth.js";
+import { mediaDirectory, privateUploadsDirectory } from "../lib/storage.js";
 import { Admin, Application, contentModels, Inquiry, Subscriber, contentResourceNames } from "../models/index.js";
 import { parseInput } from "../lib/validation.js";
 
@@ -149,7 +150,7 @@ for (const [resource, Model, roles] of [
     if (!item) return res.status(404).json({ message: "Record not found." });
     if (resource === "applications") {
       try {
-        await fs.unlink(path.resolve("uploads", "private", item.resumePath));
+        await fs.unlink(path.resolve(privateUploadsDirectory, item.resumePath));
       } catch (error) {
         if (error.code !== "ENOENT") throw error;
       }
@@ -225,7 +226,6 @@ router.delete("/admins/:id", allowRoles("admin"), async (req, res) => {
   return res.json({ message: "Administrator removed." });
 });
 
-const mediaDirectory = path.resolve("uploads", "media");
 const mediaStorage = multer.diskStorage({
   destination: (req, file, done) => done(null, mediaDirectory),
   filename: (req, file, done) => done(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`)
@@ -253,7 +253,7 @@ router.post("/uploads", contentRoles, mediaUpload.single("file"), (req, res) => 
 router.get("/applications/:id/resume", careerRoles, async (req, res) => {
   const application = await Application.findById(req.params.id).select("resumePath");
   if (!application) return res.status(404).json({ message: "Application not found." });
-  const resumePath = path.resolve("uploads", "private", application.resumePath);
+  const resumePath = path.resolve(privateUploadsDirectory, application.resumePath);
   return res.download(resumePath, (error) => {
     if (error && !res.headersSent) res.status(error.code === "ENOENT" ? 404 : 500).json({ message: error.code === "ENOENT" ? "Resume file not found." : "Unable to download resume." });
   });
