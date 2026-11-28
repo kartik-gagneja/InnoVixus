@@ -1,0 +1,58 @@
+# InnoVixus corporate website
+
+A JavaScript MERN application with a responsive React website, Express REST API, MongoDB content models, and a protected role-aware admin CMS.
+
+## Requirements
+
+- Node.js 20+
+- MongoDB 6+ (local or hosted)
+
+## Setup
+
+1. Copy `.env.example` to `.env` and set `MONGODB_URI` and a unique `JWT_SECRET` (at least 32 characters). Set `ADMIN_NAME`, `ADMIN_EMAIL`, and a strong `ADMIN_PASSWORD` before seeding.
+2. Install packages: `npm install`
+3. Create the initial admin: `npm run seed`
+4. Start the frontend and API: `npm run dev`
+5. Open `http://localhost:5173`; the API listens on `http://localhost:5000`.
+
+The seeded demo account uses the values in your local `.env`; there are no hard-coded demo credentials. Never use example credentials in production.
+
+Run the API integration tests with `npm test` and create the production frontend bundle with `npm run build`.
+
+## Environment
+
+`MONGODB_URI`, `JWT_SECRET`, `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` are required for database setup and admin seeding. `PORT`, `CLIENT_ORIGIN`, `JWT_EXPIRES_IN`, and `COOKIE_SECURE` control the API/session. `VITE_WHATSAPP_PHONE` enables the WhatsApp contact link. `VITE_SITE_URL` sets the canonical URL used in the sitemap; configure your production origin before building. `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, and optionally `NOTIFICATION_EMAIL` enable inquiry notification email; without SMTP, submissions are still saved and visible in the admin.
+
+## Structure
+
+- `client/` — React, Vite, page routing, public pages, admin screens and styles.
+- `server/` — Express API, Mongoose models, validation, authentication, uploads and seed script.
+
+## Admin roles
+
+- `admin`: full content and operational access.
+- `editor`: website content and publishing.
+- `recruiter`: careers and candidate applications.
+- `support`: inquiries and quote requests.
+
+Create the initial `admin` via the seed script. Additional accounts/roles should be provisioned by an administrator; public registration is disabled.
+
+## API overview
+
+- `GET /api/health`
+- `GET /api/public/:resource` and `GET /api/public/pages/:slug`
+- `POST /api/public/inquiries`, `POST /api/public/applications`, `POST /api/public/subscribers`
+- `POST /api/auth/login`, `POST /api/auth/logout`, `GET /api/auth/me`, `PATCH /api/auth/password`
+- `GET /api/admin/dashboard`
+- `GET|POST|PATCH|DELETE /api/admin/content/:resource`
+- `GET|PATCH|DELETE /api/admin/inquiries`
+- `GET|PATCH|DELETE /api/admin/applications`
+- `POST /api/admin/uploads` and `GET /api/admin/applications/:id/resume`
+
+Public content only includes published records. Admin endpoints require an authenticated session and the role appropriate to the resource.
+
+## Project assumptions and scope
+
+The brand name is a replaceable working name. Copy is intentionally generic and avoids fabricated client logos, testimonials, project results and company statistics. Services, sample technology categories, industries, FAQ, and the About page are seeded as editable draft content; publish only verified information. Uploads are stored locally under `server/uploads` and are excluded from source control. Optional booking, AI/live chat, project estimator, multilingual support, external analytics and CRM are future scope. Email notifications are optional and require SMTP configuration.
+
+Before production, provide approved brand assets and company details, configure HTTPS and secure cookies, choose private durable media storage, set up backups and email delivery, and complete security/privacy and browser/device testing.
