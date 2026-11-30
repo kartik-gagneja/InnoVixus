@@ -1,6 +1,6 @@
 node_modules/
-client/dist/
-server/uploads/
+frontend/dist/
+backend/uploads/
 .env
 .env.*
 !.env.example
