@@ -1,5 +1,5 @@
 import jwt from "jsonwebtoken";
-import { Admin } from "../models/index.js";
+import { Admin } from "../database/models/index.js";
 
 export async function requireAuth(req, res, next) {
   const token = req.cookies?.admin_session;

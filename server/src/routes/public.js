@@ -3,7 +3,7 @@ import multer from "multer";
 import path from "node:path";
 import crypto from "node:crypto";
 import { privateUploadsDirectory } from "../lib/storage.js";
-import { contentModels, Application, Inquiry, Subscriber } from "../models/index.js";
+import { contentModels, Application, Inquiry, Subscriber } from "../database/models/index.js";
 import { applicationInput, inquiryInput, parseInput } from "../lib/validation.js";
 import { notifyTeam } from "../lib/email.js";
 

@@ -23,7 +23,7 @@ describe("website API", () => {
     delete process.env.SMTP_HOST;
     database = await MongoMemoryServer.create();
     await mongoose.connect(database.getUri());
-    ({ Admin, Inquiry, Application, contentModels } = await import("../src/models/index.js"));
+    ({ Admin, Inquiry, Application, contentModels } = await import("../src/database/models/index.js"));
     const { createApp } = await import("../src/app.js");
     const supertest = (await import("supertest")).default;
     request = supertest(await createApp());

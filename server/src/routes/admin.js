@@ -6,7 +6,7 @@ import fs from "node:fs/promises";
 import { z } from "zod";
 import { allowRoles, requireAuth } from "../middleware/auth.js";
 import { mediaDirectory, privateUploadsDirectory } from "../lib/storage.js";
-import { Admin, Application, contentModels, Inquiry, Subscriber, contentResourceNames } from "../models/index.js";
+import { Admin, Application, contentModels, Inquiry, Subscriber, contentResourceNames } from "../database/models/index.js";
 import { parseInput } from "../lib/validation.js";
 
 const router = Router();

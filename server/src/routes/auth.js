@@ -2,7 +2,7 @@ import { Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
-import { Admin } from "../models/index.js";
+import { Admin } from "../database/models/index.js";
 import { requireAuth } from "../middleware/auth.js";
 import { parseInput } from "../lib/validation.js";
 

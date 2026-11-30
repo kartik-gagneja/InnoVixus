@@ -25,8 +25,17 @@ Run the API integration tests with `npm test` and create the production frontend
 
 ## Structure
 
-- `client/` — React, Vite, page routing, public pages, admin screens and styles.
-- `server/` — Express API, Mongoose models, validation, authentication, uploads and seed script.
+- `client/public/` — Static brand assets and search-engine files.
+- `client/src/components/` — Shared React layout, forms and reusable UI.
+- `client/src/pages/` — Public and admin route screens.
+- `client/src/api.js` — Browser API client and SEO metadata helper.
+- `client/src/styles.css` — Shared responsive design system and animations.
+- `server/src/routes/` — Public, authentication and role-aware admin HTTP endpoints.
+- `server/src/middleware/` — Authentication, authorization and error handling.
+- `server/src/database/models/` — Mongoose content and application data models.
+- `server/src/database/connection.js` — MongoDB connection lifecycle.
+- `server/src/database/seed.js` — Initial admin and published/draft seed data.
+- `server/src/lib/` — Environment, validation, email and upload configuration.
 
 ## Admin roles
 
