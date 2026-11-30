@@ -17,7 +17,7 @@ function sessionCookieOptions() {
   return {
     httpOnly: true,
     secure: process.env.COOKIE_SECURE === "true",
-    sameSite: "strict",
+    sameSite: process.env.COOKIE_SECURE === "true" ? "none" : "lax",
     maxAge: 8 * 60 * 60 * 1000,
     path: "/"
   };
@@ -35,7 +35,7 @@ router.post("/login", async (req, res) => {
 });
 
 router.post("/logout", (req, res) => {
-  res.clearCookie("admin_session", { httpOnly: true, secure: process.env.COOKIE_SECURE === "true", sameSite: "strict", path: "/" });
+  res.clearCookie("admin_session", { httpOnly: true, secure: process.env.COOKIE_SECURE === "true", sameSite: process.env.COOKIE_SECURE === "true" ? "none" : "lax", path: "/" });
   return res.json({ message: "You have been signed out." });
 });
 
@@ -49,7 +49,7 @@ router.patch("/password", requireAuth, async (req, res) => {
   }
   admin.passwordHash = await bcrypt.hash(input.newPassword, 12);
   await admin.save();
-  res.clearCookie("admin_session", { httpOnly: true, secure: process.env.COOKIE_SECURE === "true", sameSite: "strict", path: "/" });
+  res.clearCookie("admin_session", { httpOnly: true, secure: process.env.COOKIE_SECURE === "true", sameSite: process.env.COOKIE_SECURE === "true" ? "none" : "lax", path: "/" });
   return res.json({ message: "Password updated. Please sign in again." });
 });
 
