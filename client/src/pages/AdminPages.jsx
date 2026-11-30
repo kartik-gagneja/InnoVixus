@@ -3,6 +3,7 @@ import { Link, NavLink, Navigate, Outlet, useNavigate, useOutletContext, usePara
 import { ArrowDownToLine, ArrowLeft, ArrowUpRight, Boxes, BriefcaseBusiness, ChevronRight, CircleUserRound, FileText, FolderKanban, LayoutDashboard, LogOut, Menu, MessageSquareText, Plus, Search, Settings, Shield, Trash2, Users, X } from "lucide-react";
 import { api } from "../api.js";
 import { StateMessage } from "../components/Content.jsx";
+import { BrandMark } from "../components/BrandMark.jsx";
 
 const resourceNames = {
   pages: "Pages", services: "Services", projects: "Projects", technologies: "Technologies", industries: "Industries",
@@ -70,7 +71,7 @@ export function AdminLoginPage() {
     }
   }
   return <main className="admin-login-page">
-    <Link className="brand login-brand" to="/"><span className="brand-mark">i<span>.</span></span><span>innovixus</span></Link>
+    <Link className="brand login-brand" to="/"><BrandMark /><span className="brand-name">inno<span>vixus</span></span></Link>
     <form className="admin-login-card" onSubmit={submit}>
       <span className="eyebrow">Admin workspace</span><h1>Welcome back.</h1><p>Sign in to manage your website content.</p>
       <label>Email address<input type="email" autoComplete="username" required maxLength={254} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
@@ -100,15 +101,18 @@ function ProtectedAdmin() {
 function AdminLayout({ admin, onAuthChanged }) {
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   async function logout() {
     setLoggingOut(true);
+    setLogoutError("");
     try {
       await api("/auth/logout", { method: "POST" });
       navigate("/admin/login", { replace: true });
     } catch (error) {
+      setLogoutError(error.message);
+    } finally {
       setLoggingOut(false);
-      window.alert(error.message);
     }
   }
   const contentAccess = ["admin", "editor"].includes(admin.role);
@@ -116,7 +120,7 @@ function AdminLayout({ admin, onAuthChanged }) {
   const careerAccess = ["admin", "recruiter"].includes(admin.role);
   return <div className="admin-shell">
     <aside className="admin-sidebar">
-      <div className="admin-sidebar-head"><Link className="brand" to="/admin"><span className="brand-mark">i<span>.</span></span><span>innovixus</span></Link><button className="admin-mobile-menu" type="button" aria-label={mobileNavOpen ? "Close admin navigation" : "Open admin navigation"} aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen((open) => !open)}>{mobileNavOpen ? <X size={20} /> : <Menu size={20} />}</button></div>
+      <div className="admin-sidebar-head"><Link className="brand" to="/admin"><BrandMark /><span className="brand-name">inno<span>vixus</span></span></Link><button className="admin-mobile-menu" type="button" aria-label={mobileNavOpen ? "Close admin navigation" : "Open admin navigation"} aria-expanded={mobileNavOpen} onClick={() => setMobileNavOpen((open) => !open)}>{mobileNavOpen ? <X size={20} /> : <Menu size={20} />}</button></div>
       <span className="admin-side-label">Workspace</span>
       <nav className={`admin-side-nav ${mobileNavOpen ? "admin-nav-open" : ""}`} aria-label="Admin navigation" onClick={(event) => { if (event.target.closest("a")) setMobileNavOpen(false); }}>
         <NavLink end to="/admin"><LayoutDashboard size={17} /> Overview</NavLink>
@@ -126,7 +130,7 @@ function AdminLayout({ admin, onAuthChanged }) {
         <span className="admin-side-label">Account</span><NavLink to="/admin/profile"><Settings size={16} /> Profile & access</NavLink>
         {admin.role === "admin" && <NavLink to="/admin/admins"><Shield size={16} /> Admin accounts</NavLink>}
       </nav>
-      <div className="admin-sidebar-bottom"><div className="admin-user-mini"><span className="avatar">{admin.name.slice(0, 1).toUpperCase()}</span><div><strong>{admin.name}</strong><small>{admin.role}</small></div></div><button className="admin-logout" type="button" onClick={logout} disabled={loggingOut}><LogOut size={16} /> {loggingOut ? "Signing out…" : "Sign out"}</button></div>
+      <div className="admin-sidebar-bottom"><div className="admin-user-mini"><span className="avatar">{admin.name.slice(0, 1).toUpperCase()}</span><div><strong>{admin.name}</strong><small>{admin.role}</small></div></div><button className="admin-logout" type="button" onClick={logout} disabled={loggingOut}><LogOut size={16} /> {loggingOut ? "Signing out…" : "Sign out"}</button>{logoutError && <p className="admin-logout-error" role="alert">{logoutError}</p>}</div>
     </aside>
     <main className="admin-main"><header className="admin-topbar"><div><span className="eyebrow">InnoVixus / Admin</span><span className="admin-topbar-user"><CircleUserRound size={17} /> {admin.name} <span className="role-pill">{admin.role}</span></span></div><Link className="text-link" to="/" target="_blank">View website <ArrowUpRight size={15} /></Link></header><div className="admin-page"><Outlet context={{ admin, onAuthChanged }} /></div></main>
   </div>;

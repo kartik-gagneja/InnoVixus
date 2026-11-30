@@ -11,7 +11,12 @@ export function StateMessage({ loading, error, empty, onRetry }) {
 
 const icons = [Code2, Palette, Layers3, BriefcaseBusiness];
 export function ServiceCards({ items = [] }) {
-  if (!items.length) return <p className="quiet-note">Approved service details will appear here when published.</p>;
+  if (!items.length) return <div className="quiet-panel service-empty">
+    <span className="icon-tile"><BriefcaseBusiness size={19} /></span>
+    <h3>Service information is being updated.</h3>
+    <p>Explore our current capabilities or talk with the team about your project.</p>
+    <div><Link className="text-link" to="/technologies">Explore technologies <ArrowUpRight size={15} /></Link><Link className="text-link" to="/contact">Talk to our team <ArrowUpRight size={15} /></Link></div>
+  </div>;
   return <div className="card-grid service-grid">{items.map((item, index) => {
     const Icon = icons[index % icons.length];
     return <Reveal className="service-card-wrap" key={item._id}><Link className="service-card" to={`/services/${item.slug}`}>

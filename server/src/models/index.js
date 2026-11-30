@@ -9,6 +9,8 @@ const contentSchema = new Schema(
     category: { type: String, trim: true, maxlength: 100 },
     summary: { type: String, trim: true, maxlength: 600 },
     description: { type: String, trim: true, maxlength: 8000 },
+    includes: [{ type: String, trim: true, maxlength: 300 }],
+    outcomes: { type: String, trim: true, maxlength: 8000 },
     body: { type: String, trim: true, maxlength: 50000 },
     mission: { type: String, trim: true, maxlength: 2000 },
     vision: { type: String, trim: true, maxlength: 2000 },

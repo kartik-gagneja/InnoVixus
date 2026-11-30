@@ -53,7 +53,7 @@ Public content only includes published records. Admin endpoints require an authe
 
 ## Project assumptions and scope
 
-The brand name is a replaceable working name. Copy is intentionally generic and avoids fabricated client logos, testimonials, project results and company statistics. Services, sample technology categories, industries, FAQ, and the About page are seeded as editable draft content; publish only verified information. Uploads are stored locally under `server/uploads` and are excluded from source control. Optional booking, AI/live chat, project estimator, multilingual support, external analytics and CRM are future scope. Email notifications are optional and require SMTP configuration.
+The brand name is a replaceable working name. Copy is intentionally generic and avoids fabricated client logos, testimonials, project results and company statistics. The requested technology capabilities are seeded as published content; sample services, tool names, industries and FAQs remain editable drafts, so publish other information only after verification. Uploads are stored locally under `server/uploads` and are excluded from source control. Optional booking, AI/live chat, project estimator, multilingual support, external analytics and CRM are future scope. Email notifications are optional and require SMTP configuration.
 
 Before production, provide approved brand assets and company details, configure HTTPS and secure cookies, choose private durable media storage, set up backups and email delivery, and complete security/privacy and browser/device testing.
 

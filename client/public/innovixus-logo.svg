@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <linearGradient id="vixus" x1="32" y1="146" x2="188" y2="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#123E72"/>
+      <stop offset=".55" stop-color="#087DB7"/>
+      <stop offset="1" stop-color="#19D5D2"/>
+    </linearGradient>
+    <linearGradient id="vixus-light" x1="81" y1="150" x2="176" y2="30" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#07518D"/>
+      <stop offset=".55" stop-color="#087DB7"/>
+      <stop offset="1" stop-color="#19D5D2"/>
+    </linearGradient>
+  </defs>
+  <circle cx="109" cy="45" r="8" fill="#1688B9"/>
+  <path d="M101 58h15v50l-15-22V58Z" fill="#087DB7"/>
+  <path d="M33 54h35l37 62-18 29L33 54Z" fill="url(#vixus)"/>
+  <path d="M59 57h15l34 56-11 18L59 57Z" fill="#12C9D1"/>
+  <path d="M87 154c13 4 25-3 34-20l39-69c10-18 20-29 40-39l-53 95c-17 29-33 40-61 38Z" fill="url(#vixus-light)"/>
+  <path d="M91 151c10 0 17-8 24-21l41-69c9-15 17-24 31-32-12 13-18 25-25 38l-37 69c-10 18-21 27-34 27Z" fill="#103F73"/>
+  <path d="M113 126 165 48c9-14 17-21 31-25-10 11-15 20-22 33l-43 70c-6 10-11 16-18 20Z" fill="#16C9D2"/>
+</svg>

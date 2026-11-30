@@ -21,6 +21,8 @@ const contentInput = z.object({
   category: z.string().trim().max(100).optional(),
   summary: z.string().trim().max(600).optional(),
   description: z.string().trim().max(8000).optional(),
+  includes: z.array(z.string().trim().max(300)).optional(),
+  outcomes: z.string().trim().max(8000).optional(),
   body: z.string().trim().max(50000).optional(),
   mission: z.string().trim().max(2000).optional(),
   vision: z.string().trim().max(2000).optional(),

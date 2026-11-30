@@ -10,26 +10,49 @@ const seed = [
     status: "published", sortOrder: 0
   }],
   ["pages", {
-    title: "About InnoVixus", slug: "about", category: "company", status: "published",
-    summary: "A technology partner focused on thoughtful digital products and dependable engineering.",
-    description: "We help ambitious teams turn complex ideas into useful digital experiences. Replace this introduction with your verified company history, mission, vision and values.",
-    mission: "Help teams turn worthwhile ideas into clear, accessible and dependable digital experiences.",
-    vision: "A future where technology makes meaningful progress easier to achieve.",
-    body: "Our approach brings discovery, design, engineering and ongoing support together. We work collaboratively, communicate clearly and tailor each engagement to the needs of the team."
+    title: "Creative thinking. Thoughtful engineering.", slug: "about", category: "company", status: "published",
+    summary: "From websites and apps to design, AI, cybersecurity, and video, InnoVixus brings creative and technical work together to help businesses move forward.",
+    description: "InnoVixus helps businesses shape ideas into useful digital experiences. We bring website and Android/iOS app development together with graphic design, AI-enabled solutions, cybersecurity, and video editing so each part of a project works toward the same goal.",
+    mission: "Help businesses turn ideas into useful digital products and creative experiences through thoughtful engineering, design, and secure delivery.",
+    vision: "Make reliable, creative technology easier for businesses to use, whether they need a website, mobile app, AI, cybersecurity, or video.",
+    body: "From early planning to the finished product, we focus on clear communication, practical decisions, and experiences that are easy to use. Our approach is shaped by your audience, goals, and constraints, not a one-size-fits-all package."
   }],
-  ["services", ...["Web development", "Mobile app development", "Software development", "UI/UX & design", "AI & data", "Cloud & DevOps", "Cybersecurity", "IT infrastructure", "E-commerce", "Maintenance & support"].map((title, index) => ({
-    title, slug: title.toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
-    category: ["Engineering", "Engineering", "Engineering", "Design", "Data", "Cloud", "Security", "Infrastructure", "Commerce", "Support"][index],
-    summary: `Explore ${title.toLowerCase()} capabilities shaped around your product goals.`,
-    description: "Draft description: add approved scope, deliverables, process, supported technologies and FAQs before publishing.",
-    status: "draft", sortOrder: index
+  ["services", [
+    ["Web Development", "web-development", "Web platforms", "Fast, clear websites and web applications built around how your business works.", "From your first landing page to a feature-rich customer portal, we design and develop web experiences that are easy to use, simple to manage and ready to grow.", "Business websites and landing pages|Customer portals and web applications|Content management and integrations", "A responsive, accessible web presence that gives customers a clear path to take action."],
+    ["Mobile App Development", "mobile-app-development", "Android & iOS", "Useful mobile experiences that put your business in your customers’ hands.", "We shape mobile apps around real journeys, from onboarding and booking to payments, notifications and account management. Each screen is designed for a focused experience on the go.", "Android and iOS application design|Customer journeys and in-app flows|API integration, testing and release support", "A polished mobile product that keeps your service close to the people who rely on it."],
+    ["Custom Software Development", "custom-software-development", "Engineering", "Tailored software for processes that deserve more than a spreadsheet.", "When off-the-shelf tools no longer fit, we turn your workflow into dependable software. We map the process, define the right features and build in clear stages.", "Workflow and operations tools|Dashboards, admin panels and automation|Systems integration and scalable architecture", "Software that reduces repetitive work and gives your team a better view of what matters."],
+    ["UI/UX & Graphic Design", "ui-ux-design", "Design", "Brand and product design that makes every interaction feel considered.", "We combine visual identity, interface design and user experience thinking so your business looks consistent and customers know what to do next.", "UI/UX strategy and wireframes|Design systems and interface libraries|Brand visuals, social assets and campaign design", "A memorable visual language and digital experience that feels clear from the first click."],
+    ["AI Solutions", "ai-solutions", "Artificial intelligence", "Practical AI features and automation for everyday business tasks.", "AI works best when it solves a specific problem. We identify useful opportunities, design the experience around people and connect intelligent features to your existing workflow.", "AI workflow discovery and planning|Content, support and operations automation|Custom AI-enabled product features", "Focused automation that saves time while keeping people in control of important decisions."],
+    ["Cybersecurity", "cybersecurity", "Security", "Security-aware products and practical protection for digital operations.", "We help you reduce common risks through safer design, stronger controls and clear technical guidance. Security becomes part of the product, not an afterthought.", "Security review and risk identification|Authentication and data-protection guidance|Secure development practices and hardening", "A stronger foundation for protecting customer trust, business data and day-to-day operations."],
+    ["E-commerce Development", "ecommerce-development", "Commerce", "Online stores that make it easy to discover, buy and come back.", "We create commerce journeys that support your products, brand and customers from the first browse through payment, fulfilment and follow-up.", "Storefront design and product journeys|Payments, inventory and platform integrations|Mobile-first conversion improvements", "A dependable store experience that helps customers purchase with confidence."],
+    ["Video Editing", "video-editing", "Creative", "On-brand video content for campaigns, products and social channels.", "We shape raw footage and existing brand assets into concise video stories that communicate your message clearly across the channels your customers use.", "Promotional and social video editing|Product explainers and motion graphics|Brand-aligned formats for digital channels", "High-quality visual content that is easy to understand, share and remember."]
+  ].map(([title, slug, category, summary, description, includes, outcomes], index) => ({
+    title, slug, category, summary, description, includes: includes.split("|"), outcomes,
+    status: "published", sortOrder: index
   }))],
   ["technologies", ...[
     ["JavaScript", "Languages"], ["TypeScript", "Languages"], ["Python", "Languages"], ["React", "Frontend"],
-    ["Next.js", "Frontend"], ["Node.js", "Backend"], ["Express", "Backend"], ["MongoDB", "Databases"],
-    ["PostgreSQL", "Databases"], ["AWS", "Cloud"], ["Azure", "Cloud"], ["Docker", "DevOps"],
-    ["GitHub Actions", "DevOps"], ["Figma", "Design"]
-  ].map(([title, category], index) => ({ title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), category, status: "draft", sortOrder: index }))],
+    ["Next.js", "Frontend"], ["React Native", "Mobile"], ["Flutter", "Mobile"], ["Node.js", "Backend"],
+    ["Express", "Backend"], ["GraphQL", "API"], ["MongoDB", "Databases"], ["PostgreSQL", "Databases"],
+    ["Redis", "Databases"], ["AWS", "Cloud"], ["Azure", "Cloud"], ["Docker", "DevOps"],
+    ["Kubernetes", "DevOps"], ["GitHub Actions", "DevOps"], ["Figma", "Design"], ["OpenAI", "AI"]
+  ].map(([title, category], index) => ({
+    title,
+    slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+    category,
+    summary: `${title} is part of the modern technology stack we use to build reliable, scalable digital experiences.`,
+    description: `We use ${title} according to the product requirements, with a focus on maintainability, performance, security and a smooth delivery workflow.`,
+    status: "published",
+    sortOrder: index
+  })),
+  ...[
+    ["Web Development", "Web Development"], ["App Development (Android & iOS)", "Mobile Development"],
+    ["Graphic Design", "Design"], ["Artificial Intelligence (AI)", "Artificial Intelligence"],
+    ["Cybersecurity", "Security"], ["Video Editing", "Creative"]
+  ].map(([title, category], index) => ({
+    title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), category,
+    status: "published", sortOrder: 14 + index
+  }))],
   ["industries", ...["Healthcare", "Education", "Finance", "Retail", "Real estate", "Manufacturing", "Logistics", "Travel"].map((title, index) => ({
     title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), summary: "Add relevant, verified industry experience before publishing.", status: "draft", sortOrder: index
   }))],
