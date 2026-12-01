@@ -1055,9 +1055,6 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
   .header-actions { order: 2; display: flex; margin-left: auto; margin-right: 10px; }
   .main-nav { position: absolute; top: calc(100% + 1px); right: 0; left: 0; display: none; align-items: stretch; gap: 0; padding: 13px 20px 20px; border-bottom: 1px solid var(--line); background: rgba(8,13,24,.98); box-shadow: 0 18px 25px rgba(0,0,0,.15); }
   .main-nav.nav-open { display: flex; flex-direction: column; }
-  .mobile-contact-links { display: grid; gap: 11px; padding: 16px 2px 3px; }
-  .mobile-contact-links a { display: flex; align-items: center; gap: 10px; color: #d8e5f6; font-size: .82rem; }
-  .mobile-contact-links a:hover { color: var(--cyan); }
   .header-contact-link > span { display: none; }
   .header-icon { width: 36px; height: 36px; }
   .nav-link { padding: 12px 2px; border-bottom: 1px solid rgba(159,181,213,.09); font-size: .88rem; }

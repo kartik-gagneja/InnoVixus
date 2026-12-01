@@ -38,3 +38,9 @@ services:
         sync: false
       - key: NOTIFICATION_EMAIL
         sync: false
+      - key: VITE_CONTACT_EMAIL
+        sync: false
+      - key: VITE_CONTACT_PHONE
+        sync: false
+      - key: VITE_WHATSAPP_PHONE
+        sync: false
