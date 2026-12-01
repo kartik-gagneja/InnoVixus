@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { ArrowUpRight, MessageCircle, Menu, PhoneCall, X } from "lucide-react";
+import { ArrowUpRight, Mail, MessageCircle, Menu, PhoneCall, X } from "lucide-react";
 import { BrandMark } from "./BrandMark.jsx";
 
 // Header ke menu links aur unke mega-menu groups ka data.
@@ -50,6 +50,7 @@ export function SiteLayout() {
   const location = useLocation();
   const isHomePage = location.pathname === "/";
   const isAboutPage = location.pathname === "/about";
+  const contactEmail = (import.meta.env.VITE_CONTACT_EMAIL || "").trim();
   const contactPhone = (import.meta.env.VITE_WHATSAPP_PHONE || "").replace(/\D/g, "");
   useEffect(() => {
     // Navigation ke baad mobile/mega menu band karke pending hover timer clear karte hain.
@@ -88,10 +89,15 @@ export function SiteLayout() {
               <NavLink to={to} className={({ isActive }) => `nav-link nav-trigger ${isActive || megaOpen === label ? "active" : ""}`} aria-expanded={megaOpen === label} onFocus={() => setMegaOpen(label)}>{label}</NavLink>
               {megaOpen === label && <div className="mega-menu"><aside className="mega-intro"><span className="eyebrow">Explore</span><h2>{label}<span>.</span></h2><p>{label === "Technologies" ? "Explore the tools and capabilities we use to bring ideas to life." : label === "Services" ? "Thoughtful digital services shaped around your goals." : "Get to know the people and ideas behind InnoVixus."}</p></aside><div className="mega-groups">{groups.map(([heading, ...items]) => <section className="mega-group" key={heading}><span className="eyebrow">{heading}</span>{items.map(([text, href]) => <Link key={text} to={href} onClick={() => setMegaOpen(null)}>{text}<ArrowUpRight size={14} /></Link>)}</section>)}</div></div>}
             </div> : <NavLink key={to} to={to} className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>{label}</NavLink>)}
+            <div className="mobile-contact-links">
+              {contactEmail && <a href={`mailto:${contactEmail}`}><Mail size={16} />{contactEmail}</a>}
+              {contactPhone && <a href={`tel:+${contactPhone}`}><PhoneCall size={16} />+{contactPhone}</a>}
+            </div>
           </nav>
           <div className="header-actions" role="group" aria-label="Contact options">
+            {contactEmail && <a className="header-contact-link header-contact-email" href={`mailto:${contactEmail}`} aria-label={`Email InnoVixus at ${contactEmail}`}><Mail size={17} /><span>{contactEmail}</span></a>}
+            {contactPhone ? <a className="header-contact-link" href={`tel:+${contactPhone}`} aria-label={`Call InnoVixus at +${contactPhone}`}><PhoneCall size={17} /><span>+{contactPhone}</span></a> : <Link className="header-icon" to="/contact" aria-label="Contact InnoVixus"><PhoneCall size={19} /></Link>}
             {contactPhone ? <a className="header-icon header-whatsapp" href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle size={19} /></a> : <Link className="header-icon header-whatsapp" to="/contact" aria-label="Contact InnoVixus about WhatsApp"><MessageCircle size={19} /></Link>}
-            {contactPhone ? <a className="header-icon" href={`tel:+${contactPhone}`} aria-label="Call InnoVixus"><PhoneCall size={19} /></a> : <Link className="header-icon" to="/contact" aria-label="Contact InnoVixus"><PhoneCall size={19} /></Link>}
           </div>
         </div>
       </header>
