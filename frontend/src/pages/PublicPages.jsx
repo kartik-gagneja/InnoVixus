@@ -488,11 +488,11 @@ export function ContactPage() {
           <h1>Let’s discuss your project.</h1>
           <p>Share your goals, ask a question or tell us what you want to build. Our team will review your request and get back to you.</p>
         </Reveal>
-        <Reveal className="contact-hero-panel">
-          <span><Check size={15} /> Practical discovery</span>
-          <span><Check size={15} /> Clear project scope</span>
-          <span><Check size={15} /> Direct collaboration</span>
-        </Reveal>
+        {contactPhone && <Reveal className="contact-hero-panel">
+          <a className="contact-hero-phone" href={`tel:+${contactPhone}`} aria-label={`Call InnoVixus at ${formatPhone(contactPhone)}`} title={`Call ${formatPhone(contactPhone)}`}>
+            <Phone size={28} />
+          </a>
+        </Reveal>}
       </div>
     </section>
     <section className="contact-content-section">
