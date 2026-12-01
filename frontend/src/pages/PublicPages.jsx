@@ -489,8 +489,9 @@ export function ContactPage() {
           <p>Share your goals, ask a question or tell us what you want to build. Our team will review your request and get back to you.</p>
         </Reveal>
         {contactPhone && <Reveal className="contact-hero-panel">
-          <a className="contact-hero-phone" href={`tel:+${contactPhone}`} aria-label={`Call InnoVixus at ${formatPhone(contactPhone)}`} title={`Call ${formatPhone(contactPhone)}`}>
-            <Phone size={28} />
+          <a className="contact-hero-cta" href={`tel:+${contactPhone}`} aria-label={`Call InnoVixus at ${formatPhone(contactPhone)}`}>
+            <span><small>Prefer to talk?</small><strong>Contact Us</strong><em>{formatPhone(contactPhone)}</em></span>
+            <ArrowUpRight size={18} />
           </a>
         </Reveal>}
       </div>
