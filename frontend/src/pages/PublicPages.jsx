@@ -163,7 +163,9 @@ export function HomePage() {
   useEffect(() => { api("/public/pages/home").then(({ item }) => setHome({ item, error: "" })).catch((error) => setHome({ item: null, error: error.message })); }, []);
   useSeo(home.item?.metadata?.title || "Technology that moves ideas forward", home.item?.metadata?.description || home.item?.summary || "Modern web, mobile, AI, cloud and cybersecurity technology for ambitious teams.");
   const technologies = usePublic("technologies");
-  const technologyItems = technologies.items.length ? technologies.items.slice(0, 14) : homeTechnologyCatalog;
+  const technologyItems = technologies.items.length
+    ? [...technologies.items].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
+    : homeTechnologyCatalog;
   return <>
     <section className="hero-section hero-home home-tech-hero">
       <div className="hero-light-columns" aria-hidden="true" />
