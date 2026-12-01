@@ -196,6 +196,7 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
 .hero-copy > p { max-width: 490px; margin-bottom: 27px; color: #a7b5ca; font-size: 1.05rem; line-height: 1.75; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 
+/* Shared intro/copy block aur overview section ke entry styles. */
 .intro-section { padding-top: 77px; padding-bottom: 80px; border-top: 1px solid var(--line); }
 .services-overview-section { position: relative; padding: 96px 0 104px; overflow: hidden; border-block: 1px solid var(--line); background: linear-gradient(180deg,rgba(12,22,37,.62),rgba(9,15,25,.86)); }
 .services-overview-section::before { position: absolute; inset: 0; content: ""; background: radial-gradient(ellipse at 12% 24%,rgba(58,184,196,.08),transparent 30%),radial-gradient(ellipse at 88% 76%,rgba(114,98,235,.08),transparent 31%); pointer-events: none; }
@@ -355,6 +356,7 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
 @keyframes technology-console-enter { from { opacity:0;transform:perspective(900px) rotateY(-18deg) translateX(30px); } to { opacity:1;transform:perspective(900px) rotateY(-5deg) rotateX(2deg); } }
 @keyframes technology-console-float { to { transform:perspective(900px) rotateY(3deg) rotateX(-2deg) translateY(-8px); } }
 @keyframes console-layer-pulse { to { border-color:rgba(140,231,232,.48);box-shadow:0 13px 28px rgba(0,0,0,.25),0 0 18px rgba(88,194,205,.10); } }
+/* Technologies page ki capability aur stack cards. */
 .technology-capabilities-section { padding: 96px 0 100px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, rgba(12,21,35,.74), rgba(8,14,24,.92)); }
 .technology-capability-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; }
 .technology-capability-reveal { height: 100%; }
@@ -411,6 +413,7 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
 .technology-orbital-art i { width: 10px; height: 10px; background: #86e7e7; box-shadow: 0 0 22px #86e7e7; transform: translate(190px,-40px); }
 .technology-orbital-art b { width: 7px; height: 7px; background: #9d8cff; box-shadow: 0 0 18px #9d8cff; transform: translate(-300px,80px); }
 @keyframes technology-orbit-turn { to { transform: translate(-50%, -50%) rotateX(62deg) rotateZ(360deg); } }
+/* Technology card carousel aur 3D showcase controls. */
 .tech-showcase { --tech-side-offset: 335px; position: relative; max-width: 1040px; margin: 0 auto; padding: 0 0 6px; outline: none; }
 .tech-showcase:focus-visible { border-radius: 16px; outline: 1px solid rgba(102,228,230,.6); outline-offset: 4px; }
 .tech-explore-button { position: relative; display: inline-flex; min-height: 46px; align-items: center; gap: 14px; margin: 17px auto 0; padding: 6px 7px 6px 20px; overflow: hidden; border: 1px solid rgba(136,194,255,.42); border-radius: 999px; color: #07111b; background: linear-gradient(110deg, #74c8ff, #7de4df 52%, #b39aff); box-shadow: 0 7px 24px rgba(91,173,234,.18); font-size: .84rem; font-weight: 700; transition: transform .22s ease, box-shadow .22s ease, filter .22s ease; }
@@ -615,6 +618,7 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
 @keyframes about-dot-pulse { 50% { opacity: .45; box-shadow: 0 0 5px rgba(102,228,230,.4); } }
 @keyframes about-scroll-pulse { 50% { width: 50px; opacity: .55; } }
 @keyframes about-rule-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* Capability, industry aur filtering component ka shared presentation. */
 .capability-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .technology-carousel { position: relative; overflow: hidden; padding-block: 12px 30px; mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
 .technology-track { display: flex; width: max-content; cursor: pointer; animation: technology-train 34s linear infinite; }
@@ -765,6 +769,7 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
 .faq-item summary svg { flex: 0 0 auto; color: #84d8db; transition: transform .2s ease; }
 .faq-item[open] summary svg { transform: rotate(180deg); }
 .faq-item p { max-width: 760px; padding: 0 3px 20px; margin: 0; font-size: .88rem; }
+/* Legal pages, detail layouts aur loading/error states. */
 .legal-content { max-width: 820px; padding-top: 5px; padding-bottom: 100px; }
 .legal-content h2 { margin: 32px 0 10px; font-size: 1.45rem; }
 .legal-content p { line-height: 1.8; }
