@@ -50,7 +50,7 @@ export function SiteLayout() {
   const location = useLocation();
   const isHomePage = location.pathname === "/";
   const isAboutPage = location.pathname === "/about";
-  const contactPhone = (import.meta.env.VITE_WHATSAPP_PHONE || "919549462488").replace(/\D/g, "");
+  const contactPhone = (import.meta.env.VITE_WHATSAPP_PHONE || "").replace(/\D/g, "");
   useEffect(() => {
     // Navigation ke baad mobile/mega menu band karke pending hover timer clear karte hain.
     setMenuOpen(false);
@@ -105,7 +105,7 @@ export function SiteLayout() {
             <p>Thoughtful technology for ambitious ideas. Your next chapter starts with a conversation.</p>
             <div className="footer-contact-links">
               <Link className="footer-email" to="/contact">Start a conversation <ArrowUpRight size={15} /></Link>
-              <a className="footer-whatsapp" href="https://wa.me/919549462488" target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight size={15} /></a>
+              {contactPhone && <a className="footer-whatsapp" href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight size={15} /></a>}
             </div>
           </div>
           <div className="footer-links">

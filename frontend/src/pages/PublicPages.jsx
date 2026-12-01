@@ -505,21 +505,21 @@ export function ContactPage() {
             <p>Share a detailed brief, ask a quick question or discuss an existing product. We’ll keep the conversation focused on your goals.</p>
           </Reveal>
           <div className="contact-channel-grid">
-            <a className="contact-channel" href="mailto:kartikgagneja001@gmail.com">
+            {import.meta.env.VITE_CONTACT_EMAIL && <a className="contact-channel" href={`mailto:${import.meta.env.VITE_CONTACT_EMAIL}`}>
               <span className="contact-channel-icon"><Mail size={19} /></span>
-              <span><small>Email</small><strong>kartikgagneja001@gmail.com</strong></span>
+              <span><small>Email</small><strong>{import.meta.env.VITE_CONTACT_EMAIL}</strong></span>
               <ArrowUpRight size={16} />
-            </a>
-            <a className="contact-channel" href="tel:+919549462488">
+            </a>}
+            {import.meta.env.VITE_WHATSAPP_PHONE && <a className="contact-channel" href={`tel:+${import.meta.env.VITE_WHATSAPP_PHONE.replace(/\D/g, "")}`}>
               <span className="contact-channel-icon"><Phone size={19} /></span>
-              <span><small>Phone</small><strong>+91 9549462488</strong></span>
+              <span><small>Phone</small><strong>+{import.meta.env.VITE_WHATSAPP_PHONE.replace(/\D/g, "")}</strong></span>
               <ArrowUpRight size={16} />
-            </a>
-            <a className="contact-channel" href="https://wa.me/919549462488" target="_blank" rel="noreferrer">
+            </a>}
+            {import.meta.env.VITE_WHATSAPP_PHONE && <a className="contact-channel" href={`https://wa.me/${import.meta.env.VITE_WHATSAPP_PHONE.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">
               <span className="contact-channel-icon"><MessageCircle size={19} /></span>
               <span><small>WhatsApp</small><strong>Chat with InnoVixus</strong></span>
               <ArrowUpRight size={16} />
-            </a>
+            </a>}
           </div>
           <div className="contact-context-grid">
             <article><Clock3 size={18} /><span><small>Best for</small><strong>New ideas & project questions</strong></span></article>

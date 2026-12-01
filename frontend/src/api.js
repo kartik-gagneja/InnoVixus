@@ -1,5 +1,5 @@
 // Env variable set ho to deployed backend, warna same-origin /api path use hota hai.
-const API_BASE = import.meta.env.VITE_API_BASE || "";
+const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
 
 // Backend requests ke liye shared helper: session cookies bhejta aur API errors ko readable banata hai.
 export async function api(path, options = {}) {

@@ -6,6 +6,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import authRoutes from "./routes/auth.js";
 import publicRoutes from "./routes/public.js";
 import adminRoutes from "./routes/admin.js";
@@ -47,7 +48,7 @@ export async function createApp() {
   app.use("/api/admin", adminRoutes);
   if (process.env.NODE_ENV === "production") {
     // Production mein built React assets serve karta hai; frontend routes ko SPA entry par fallback milta hai.
-    const clientBuild = path.resolve("..", "frontend", "dist");
+    const clientBuild = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "frontend", "dist");
     app.use(express.static(clientBuild));
     app.use((req, res, next) => {
       if (req.method !== "GET" || req.path === "/api" || req.path.startsWith("/api/") || req.path.startsWith("/media/")) {
