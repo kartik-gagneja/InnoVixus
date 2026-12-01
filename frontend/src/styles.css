@@ -544,7 +544,18 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
 .values-section { padding: 83px 0 93px; border-block: 1px solid var(--line); background: rgba(14,23,37,.65); }
 .mission-vision-section { padding: 38px 0; border-block: 1px solid var(--line); background: rgba(14,23,37,.55); }
 .mission-vision-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7%; }
-.mission-vision-grid article { padding: 8px 0; }
+.mission-vision-reveal { min-width: 0; }
+.mission-vision-card { position: relative; padding: 28px 24px 24px 0; overflow: hidden; transition: transform .35s ease, border-color .35s ease; }
+.mission-vision-card::before { position: absolute; top: 0; bottom: 0; left: -90px; width: 90px; content: ""; background: linear-gradient(90deg, transparent, rgba(112,223,222,.12), transparent); transform: skewX(-18deg); animation: mission-vision-shimmer 5.8s ease-in-out infinite; pointer-events: none; }
+.mission-vision-reveal:last-child .mission-vision-card::before { animation-delay: 1.4s; }
+.mission-vision-card:hover { transform: translateY(-6px); }
+.mission-vision-card .eyebrow { display: inline-block; transition: color .25s ease, letter-spacing .25s ease; }
+.mission-vision-card:hover .eyebrow { color: #82e2e1; letter-spacing: .19em; }
+@keyframes mission-vision-shimmer { 0%,18% { left: -100px; } 55%,100% { left: calc(100% + 100px); } }
+@media (prefers-reduced-motion: reduce) {
+  .mission-vision-card::before { animation: none; }
+  .mission-vision-card, .mission-vision-card .eyebrow { transition: none; }
+}
 .mission-vision-grid p { max-width: 470px; margin: 11px 0 0; color: #d8e5f1; font-family: var(--font-display); font-size: clamp(1.2rem,2.4vw,1.8rem); line-height: 1.5; }
 .values-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; }
 .value-card { padding: 21px; border: 1px solid var(--line); border-radius: 10px; background: rgba(18,30,48,.65); }
