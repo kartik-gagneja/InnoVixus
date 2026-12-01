@@ -104,20 +104,48 @@ export function SiteLayout() {
           <div className="footer-brand">
             <Link className="brand footer-brand-link" to="/"><img className="brand-logo" src="/innovixus-logo.svg" alt="InnoVixus" /><span className="brand-name">inno<span>vixus</span></span></Link>
             <p>Thoughtful technology for ambitious ideas. We build clear, useful digital experiences for businesses ready to move forward.</p>
-            <Link className="footer-conversation" to="/contact">Start a conversation <ArrowUpRight size={16} /></Link>
+            <h3 className="footer-follow-title">Follow Us</h3>
+            <div className="footer-socials" aria-label="InnoVixus social links">
+              {contactEmail && <a href={gmailComposeUrl(contactEmail)} target="_blank" rel="noreferrer" aria-label="Email InnoVixus"><Mail size={17} /></a>}
+              {contactPhone && <a href={`tel:+${contactPhone}`} aria-label="Call InnoVixus"><PhoneCall size={17} /></a>}
+              {contactPhone && <a href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle size={17} /></a>}
+            </div>
           </div>
-          <div className="footer-links">
-            <div><h3>Explore</h3><Link to="/about">About</Link><Link to="/services">Services</Link><Link to="/technologies">Technologies</Link><Link to="/contact">Contact</Link></div>
-            <div><h3>Resources</h3><Link to="/insights">Insights</Link><Link to="/careers">Careers</Link><Link to="/faq">FAQs</Link><Link to="/quote">Request a quote</Link></div>
-          </div>
-          <div className="footer-contact">
-            <h3>Get in touch</h3>
-            {contactEmail && <a className="footer-contact-row" href={gmailComposeUrl(contactEmail)} target="_blank" rel="noreferrer"><span className="footer-contact-icon"><Mail size={16} /></span><span><small>Email</small><strong>{contactEmail}</strong></span></a>}
-            {contactPhone && <a className="footer-contact-row" href={`tel:+${contactPhone}`}><span className="footer-contact-icon"><PhoneCall size={16} /></span><span><small>Phone</small><strong>{formatPhone(contactPhone)}</strong></span></a>}
-            <div className="footer-contact-row footer-location"><span className="footer-contact-icon"><MapPin size={16} /></span><span><small>Working</small><strong>Remote-first collaboration</strong></span></div>
-            {contactPhone && <a className="footer-social-button" href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer" aria-label="Chat with InnoVixus on WhatsApp"><MessageCircle size={18} /><span>WhatsApp</span><ArrowUpRight size={14} /></a>}
-          </div>
+          <nav className="footer-link-group" aria-label="Web design">
+            <h3>Web Design</h3>
+            <Link to="/services/ui-ux-design">UI/UX Design</Link>
+            <Link to="/services/web-development">Premium Web Design</Link>
+            <Link to="/services/web-development">Dynamic Web Design</Link>
+            <Link to="/technologies">Design Systems</Link>
+          </nav>
+          <nav className="footer-link-group" aria-label="Development">
+            <h3>Development</h3>
+            <Link to="/services/web-development">Web Development</Link>
+            <Link to="/services/custom-software-development">Custom Software</Link>
+            <Link to="/services/mobile-app-development">Mobile App Development</Link>
+            <Link to="/services/ai-solutions">AI-Powered Solutions</Link>
+            <Link to="/services/ecommerce-development">E-commerce Development</Link>
+          </nav>
+          <nav className="footer-link-group" aria-label="Digital marketing">
+            <h3>Digital Marketing</h3>
+            <Link to="/technologies">SEO Services</Link>
+            <Link to="/technologies">Performance Marketing</Link>
+            <Link to="/services/ui-ux-design">Social Media Marketing</Link>
+            <Link to="/services/video-editing">Content Marketing</Link>
+          </nav>
         </div>
+        <section className="footer-contact-section container" aria-labelledby="footer-contact-title">
+          <h2 id="footer-contact-title">Get In Touch</h2>
+          <div className="footer-contact-grid">
+            {contactPhone && <a className="footer-contact-card" href={`tel:+${contactPhone}`}><span className="footer-contact-icon"><PhoneCall size={18} /></span><span><small>Call Us</small><strong>{formatPhone(contactPhone)}</strong></span></a>}
+            {contactEmail && <a className="footer-contact-card" href={gmailComposeUrl(contactEmail)} target="_blank" rel="noreferrer"><span className="footer-contact-icon"><Mail size={18} /></span><span><small>Email Us</small><strong>{contactEmail}</strong></span></a>}
+            <div className="footer-contact-card"><span className="footer-contact-icon"><MapPin size={18} /></span><span><small>Our Office</small><strong>Bhoop colony, Street no. 3, House no. 51, Sri Ganganagar, Rajasthan</strong></span></div>
+          </div>
+          <div className="footer-cta">
+            <div><strong>Let&apos;s Build Something Great Together.</strong><p>Have a project in mind? Turn your ideas into a useful digital experience.</p></div>
+            <Link className="footer-cta-button" to="/contact">Let&apos;s Talk <ArrowUpRight size={17} /></Link>
+          </div>
+        </section>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} InnoVixus. All rights reserved.</span><div className="footer-legal-links"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/cookies">Cookies</Link><Link to="/admin/login">Admin</Link></div></div>
       </footer>
     </>
