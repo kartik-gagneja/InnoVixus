@@ -1,6 +1,12 @@
 // Env variable set ho to deployed backend, warna same-origin /api path use hota hai.
 const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
 
+export function assetUrl(url) {
+  return typeof url === "string" && url.startsWith("/media/")
+    ? `${API_BASE}${url}`
+    : url;
+}
+
 // Backend requests ke liye shared helper: session cookies bhejta aur API errors ko readable banata hai.
 export async function api(path, options = {}) {
   const isForm = options.body instanceof FormData;

@@ -42,7 +42,7 @@ const contentInput = z.object({
   company: z.string().trim().max(160).optional(),
   location: z.string().trim().max(160).optional(),
   employmentType: z.string().trim().max(80).optional(),
-  deadline: z.string().date().optional(),
+  deadline: z.string().date().nullable().optional(),
   industry: z.string().trim().max(100).optional(),
   technologies: z.array(z.string().trim().max(80)).max(40).optional(),
   tags: z.array(z.string().trim().max(80)).max(40).optional(),

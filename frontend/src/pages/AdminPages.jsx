@@ -14,7 +14,7 @@ const roles = ["admin", "editor", "recruiter", "support"];
 // Form fields resource ke hisaab se define hain, taaki ek editor alag-alag content types manage kar sake.
 const contentFields = {
   pages: [["title", "Title"], ["slug", "URL slug"], ["summary", "Short intro", "textarea"], ["description", "Page copy", "textarea"], ["mission", "Mission statement", "textarea"], ["vision", "Vision statement", "textarea"], ["body", "Additional content", "textarea"], ["image", "Image URL"]],
-  services: [["title", "Service name"], ["slug", "URL slug"], ["category", "Category"], ["summary", "Short summary", "textarea"], ["description", "Description", "textarea"], ["body", "Process & deliverables", "textarea"], ["faqs", "FAQs (question | answer, one per line)", "faqs"], ["image", "Image URL"], ["sortOrder", "Sort order", "number"]],
+  services: [["title", "Service name"], ["slug", "URL slug"], ["category", "Category"], ["summary", "Short summary", "textarea"], ["description", "Description", "textarea"], ["includes", "What is included (one per line)", "lines"], ["outcomes", "Outcome", "textarea"], ["body", "Process & deliverables", "textarea"], ["faqs", "FAQs (question | answer, one per line)", "faqs"], ["image", "Image URL"], ["sortOrder", "Sort order", "number"]],
   projects: [["title", "Project name"], ["slug", "URL slug"], ["category", "Service category"], ["industry", "Industry"], ["summary", "Short summary", "textarea"], ["challenge", "Challenge", "textarea"], ["solution", "Solution", "textarea"], ["process", "Research & process", "textarea"], ["features", "Key features & integrations", "textarea"], ["outcome", "Outcome & lessons", "textarea"], ["description", "Additional challenge details", "textarea"], ["body", "Additional case study content", "textarea"], ["image", "Cover image URL"], ["media", "Gallery media URLs (comma-separated)", "tags"], ["technologies", "Technology tags (comma-separated)", "tags"], ["links", "Approved links (label | URL, one per line)", "links"], ["sortOrder", "Sort order", "number"]],
   technologies: [["title", "Technology"], ["slug", "Slug"], ["category", "Technology category"], ["summary", "Description", "textarea"], ["sortOrder", "Sort order", "number"]],
   industries: [["title", "Industry"], ["slug", "Slug"], ["summary", "Summary", "textarea"], ["description", "Solution example", "textarea"], ["sortOrder", "Sort order", "number"]],
@@ -28,6 +28,7 @@ const contentStatusOptions = ["draft", "published", "archived", "open", "closed"
 // Stored values ko edit form ke readable input format mein convert karta hai.
 const fieldValue = (item, key, kind) => {
   if (kind === "tags") return (item?.[key] || []).join(", ");
+  if (kind === "lines") return (item?.[key] || []).join("\n");
   if (kind === "links") return (item?.[key] || []).map((link) => `${link.label} | ${link.url}`).join("\n");
   if (kind === "faqs") return (item?.faqs || []).map((faq) => `${faq.question} | ${faq.answer}`).join("\n");
   if (key === "metaTitle") return item?.metadata?.title || "";
@@ -40,6 +41,7 @@ const fieldValue = (item, key, kind) => {
 // Comma/newline wale admin inputs ko API ke expected arrays/objects mein badalta hai.
 function parseField(value, kind) {
   if (kind === "tags") return String(value).split(",").map((entry) => entry.trim()).filter(Boolean);
+  if (kind === "lines") return String(value).split("\n").map((entry) => entry.trim()).filter(Boolean);
   if (kind === "links") return String(value).split("\n").map((line) => {
     const [label, ...urlParts] = line.split("|");
     const url = urlParts.join("|").trim();
@@ -253,20 +255,22 @@ export function ContentManager() {
     const formData = new FormData(event.currentTarget);
     const payload = {};
     for (const [key, title, kind] of fields) {
-      if (key === "metaTitle" || key === "metaDescription") continue;
+      if (key === "metaTitle" || key === "metaDescription" || key === "sortOrder") continue;
       const field = event.currentTarget.elements.namedItem(key);
       const value = kind === "checkbox" ? field.checked : formData.get(key)?.toString() || "";
-      if (value !== "" || kind === "checkbox") payload[key] = parseField(value, kind);
+      if (value !== "" || kind === "checkbox" || editing?._id) {
+        payload[key] = kind === "date" && !value ? null : parseField(value, kind);
+      }
     }
     const metaTitle = formData.get("metaTitle")?.toString() || "";
     const metaDescription = formData.get("metaDescription")?.toString() || "";
-    if (metaTitle || metaDescription) payload.metadata = { title: metaTitle, description: metaDescription };
+    if (metaTitle || metaDescription || editing?._id) payload.metadata = { title: metaTitle, description: metaDescription };
     for (const key of ["status", "featured"]) {
       const field = event.currentTarget.elements.namedItem(key);
       if (field) payload[key] = key === "featured" ? field.checked : field.value;
     }
     const sort = event.currentTarget.elements.namedItem("sortOrder");
-    if (sort && sort.value !== "") payload.sortOrder = Number(sort.value);
+    if (sort) payload.sortOrder = sort.value === "" ? 0 : Number(sort.value);
     try {
       const path = editing?._id ? `/admin/content/${resource}/${editing._id}` : `/admin/content/${resource}`;
       await api(path, { method: editing?._id ? "PATCH" : "POST", body: JSON.stringify(payload) });
@@ -284,7 +288,7 @@ export function ContentManager() {
     {state.error ? <StateMessage error={state.error} onRetry={() => setReload((n) => n + 1)} /> : state.loading ? <StateMessage loading /> : items.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{items.map((item) => <tr key={item._id}><td><strong>{item.title}</strong><small>/{resource === "blogs" ? "insights" : resource}/{item.slug}</small></td><td>{item.category || item.industry || item.role || "—"}</td><td><span className={`status-pill status-${item.status}`}>{item.status}</span></td><td>{new Date(item.updatedAt).toLocaleDateString()}</td><td className="table-actions"><button title={`Edit ${item.title}`} onClick={() => setEditing(item)}>Edit</button><button className="danger-link" title={`Delete ${item.title}`} onClick={() => deleteItem(item)}><Trash2 size={15} /><span className="sr-only">Delete</span></button></td></tr>)}</tbody></table></div> : <div className="admin-empty"><FolderKanban size={25} /><h2>No {label.toLowerCase()} yet</h2><p>Create content, save it as a draft and publish when it’s approved.</p><button className="button button-small" onClick={() => setEditing({})}><Plus size={15} /> Create first item</button></div>}
     {items.length > 0 && pageCount > 1 && <div className="pagination"><button disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</button><span>Page {page} of {pageCount}</span><button disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)}>Next</button></div>}
     {editing !== null && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setEditing(null)}><section className="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-heading"><header><div><span className="eyebrow">{editing._id ? "Edit item" : "New item"}</span><h2 id="editor-heading">{editing._id ? `Edit ${label.slice(0, -1)}` : `Create ${label.slice(0, -1)}`}</h2></div><button className="icon-button" aria-label="Close editor" onClick={() => setEditing(null)}><X size={20} /></button></header>
-      <form className="editor-form" onSubmit={saveItem}>{state.error && <p className="form-message form-error" role="alert">{state.error}</p>}{state.message && <p className="admin-notice" role="status">{state.message}</p>}<div className="editor-fields">{fields.map(([key, title, kind]) => <label key={key} className={kind === "textarea" || kind === "links" || kind === "faqs" ? "field-wide" : ""}>{title}{kind === "textarea" || kind === "links" || kind === "faqs" ? <textarea name={key} rows={kind === "links" || kind === "faqs" ? 3 : 4} maxLength={key === "body" ? 50000 : key === "metaDescription" ? 320 : 8000} defaultValue={fieldValue(editing, key, kind)} /> : kind === "checkbox" ? <input type="checkbox" name={key} defaultChecked={fieldValue(editing, key, kind)} /> : <><input name={key} type={kind === "number" ? "number" : kind === "date" ? "date" : "text"} maxLength={key === "slug" ? 200 : 1000} defaultValue={fieldValue(editing, key, kind)} />{(key === "image" || key === "coverImage") && <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label={`Upload ${title.toLowerCase()}`} disabled={uploadingImage} onChange={(event) => uploadImage(event, key)} />}</>}</label>)}
+      <form className="editor-form" onSubmit={saveItem}>{state.error && <p className="form-message form-error" role="alert">{state.error}</p>}{state.message && <p className="admin-notice" role="status">{state.message}</p>}<div className="editor-fields">{fields.map(([key, title, kind]) => <label key={key} className={kind === "textarea" || kind === "lines" || kind === "links" || kind === "faqs" ? "field-wide" : ""}>{title}{kind === "textarea" || kind === "lines" || kind === "links" || kind === "faqs" ? <textarea name={key} rows={kind === "links" || kind === "faqs" ? 3 : 4} maxLength={key === "body" ? 50000 : key === "metaDescription" ? 320 : 8000} defaultValue={fieldValue(editing, key, kind)} /> : kind === "checkbox" ? <input type="checkbox" name={key} defaultChecked={fieldValue(editing, key, kind)} /> : <><input name={key} type={kind === "number" ? "number" : kind === "date" ? "date" : "text"} maxLength={key === "slug" ? 200 : 1000} defaultValue={fieldValue(editing, key, kind)} />{(key === "image" || key === "coverImage") && <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label={`Upload ${title.toLowerCase()}`} disabled={uploadingImage} onChange={(event) => uploadImage(event, key)} />}</>}</label>)}
       <label>Status<select name="status" defaultValue={editing.status || (resource === "jobs" ? "draft" : "draft")}>{contentStatusOptions.map((status) => <option key={status}>{status}</option>)}</select></label>
       {resource !== "jobs" && <label>Featured<input type="checkbox" name="featured" defaultChecked={Boolean(editing.featured)} /></label>}
       </div><p className="form-note">Drafts are private. Publishing makes this item visible on the public website. Uploaded images are limited to JPG, PNG, WEBP or AVIF (8 MB max).</p><div className="modal-actions"><button type="button" className="button button-quiet" onClick={() => setEditing(null)}>Cancel</button><button className="button" disabled={uploadingImage}>Save changes</button></div></form>

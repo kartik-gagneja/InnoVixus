@@ -82,9 +82,30 @@ describe("website API", () => {
       title: "Test landing page", slug: "test-landing-page", summary: "Editable content.", status: "draft"
     }).expect(201);
     await request.get("/api/public/pages").expect(200);
-    await adminAgent.patch(`/api/admin/content/pages/${created.body.item._id}`).send({ status: "published" }).expect(200);
+    await adminAgent.patch(`/api/admin/content/pages/${created.body.item._id}`).send({
+      title: "Updated landing page", summary: "Updated public copy.", status: "published"
+    }).expect(200);
     const publicPage = await request.get("/api/public/pages").expect(200);
-    assert(publicPage.body.items.some((page) => page.slug === "test-landing-page"));
+    assert(publicPage.body.items.some((page) => page.slug === "test-landing-page" && page.title === "Updated landing page" && page.summary === "Updated public copy."));
+    const updatedService = await contentModels.services.create({
+      title: "Editable service", slug: "editable-service", status: "published", includes: ["Original item"]
+    });
+    await adminAgent.patch(`/api/admin/content/services/${updatedService.id}`).send({
+      includes: ["Updated deliverable"], outcomes: "Updated outcome."
+    }).expect(200);
+    const publicServices = await request.get("/api/public/services").expect(200);
+    const publicService = publicServices.body.items.find((service) => service.slug === "editable-service");
+    assert.deepEqual(publicService.includes, ["Updated deliverable"]);
+    assert.equal(publicService.outcomes, "Updated outcome.");
+    await adminAgent.patch(`/api/admin/content/services/${updatedService.id}`).send({ includes: [], outcomes: "" }).expect(200);
+    const clearedService = await contentModels.services.findById(updatedService.id).lean();
+    assert.deepEqual(clearedService.includes, []);
+    assert.equal(clearedService.outcomes, "");
+    const datedJob = await contentModels.jobs.create({
+      title: "Editable job", slug: "editable-job", status: "draft", deadline: new Date("2030-01-01")
+    });
+    await adminAgent.patch(`/api/admin/content/jobs/${datedJob.id}`).send({ deadline: null }).expect(200);
+    assert.equal((await contentModels.jobs.findById(datedJob.id).lean()).deadline, null);
     await recruiterAgent.post("/api/auth/login").send({ email: "recruiter@example.test", password: "safe-test-password-2026" }).expect(200);
     await recruiterAgent.get("/api/admin/content/services").expect(403);
     await recruiterAgent.get("/api/admin/applications").expect(200);

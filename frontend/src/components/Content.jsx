@@ -1,5 +1,6 @@
 import { ArrowRight, ArrowUpRight, BriefcaseBusiness, Code2, Layers3, Palette } from "lucide-react";
 import { Link } from "react-router-dom";
+import { assetUrl } from "../api.js";
 import { Reveal } from "./SiteLayout.jsx";
 
 export function StateMessage({ loading, error, empty, onRetry }) {
@@ -32,7 +33,7 @@ export function ProjectCards({ items = [] }) {
   // Project cover na ho to CSS artwork fallback dikhata hai.
   return <div className="card-grid project-grid">{items.map((item, index) => <Reveal key={item._id} className="project-card-wrap">
     <Link className={`project-card project-tone-${index % 4}`} to={`/portfolio/${item.slug}`}>
-      <div className="project-visual">{item.image || item.coverImage ? <img src={item.image || item.coverImage} alt="" loading="lazy" /> : <div className="project-art"><span>{String(index + 1).padStart(2, "0")}</span><div className="art-orbit" /><div className="art-window"><i /><i /><i /></div></div>}<span className="project-open"><ArrowUpRight size={18} /></span></div>
+      <div className="project-visual">{item.image || item.coverImage ? <img src={assetUrl(item.image || item.coverImage)} alt="" loading="lazy" /> : <div className="project-art"><span>{String(index + 1).padStart(2, "0")}</span><div className="art-orbit" /><div className="art-window"><i /><i /><i /></div></div>}<span className="project-open"><ArrowUpRight size={18} /></span></div>
       <div className="project-meta"><span>{item.category || item.industry || "Case study"}</span><span>{item.technologies?.slice(0, 2).join(" · ")}</span></div><h3>{item.title}</h3><p>{item.summary || item.description}</p>
     </Link>
   </Reveal>)}</div>;

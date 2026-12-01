@@ -60,6 +60,10 @@ Create the initial `admin` via the seed script. Additional accounts/roles should
 
 Public content only includes published records. Admin endpoints require an authenticated session and the role appropriate to the resource.
 
+## Editing website content
+
+The homepage hero reads its title and description (or summary) from the published `home` page. The About page uses the published `about` page, including its mission and vision. The Services listing and detail pages read published service records; edit their summary, description, included deliverables, and outcome in **Admin → Services**. Save and set an item to `published` for it to appear publicly; drafts and archived records stay private. Clearing an optional field while editing removes its saved value.
+
 ## Project assumptions and scope
 
 The brand name is a replaceable working name. Copy is intentionally generic and avoids fabricated client logos, testimonials, project results and company statistics. The requested technology capabilities are seeded as published content; sample services, tool names, industries and FAQs remain editable drafts, so publish other information only after verification. Uploads are stored locally under `backend/uploads` and are excluded from source control. Optional booking, AI/live chat, project estimator, multilingual support, external analytics and CRM are future scope. Email notifications are optional and require SMTP configuration.
