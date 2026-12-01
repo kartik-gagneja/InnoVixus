@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { ArrowUpRight, Mail, MessageCircle, Menu, PhoneCall, X } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, MessageCircle, Menu, PhoneCall, X } from "lucide-react";
 import { BrandMark } from "./BrandMark.jsx";
 import { contactEmail, contactPhone, formatPhone, gmailComposeUrl } from "../contact.js";
 
@@ -102,16 +102,20 @@ export function SiteLayout() {
       <footer className="site-footer">
         <div className="container footer-main">
           <div className="footer-brand">
-            <Link className="brand" to="/"><img className="brand-logo" src="/innovixus-logo.svg" alt="" /><span className="brand-name">inno<span>vixus</span></span></Link>
-            <p>Thoughtful technology for ambitious ideas. Your next chapter starts with a conversation.</p>
-            <div className="footer-contact-links">
-              <Link className="footer-email" to="/contact">Start a conversation <ArrowUpRight size={15} /></Link>
-              {contactPhone && <a className="footer-whatsapp" href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer">Chat on WhatsApp <ArrowUpRight size={15} /></a>}
-            </div>
+            <Link className="brand footer-brand-link" to="/"><img className="brand-logo" src="/innovixus-logo.svg" alt="InnoVixus" /><span className="brand-name">inno<span>vixus</span></span></Link>
+            <p>Thoughtful technology for ambitious ideas. We build clear, useful digital experiences for businesses ready to move forward.</p>
+            <Link className="footer-conversation" to="/contact">Start a conversation <ArrowUpRight size={16} /></Link>
           </div>
           <div className="footer-links">
             <div><h3>Explore</h3><Link to="/about">About</Link><Link to="/services">Services</Link><Link to="/technologies">Technologies</Link><Link to="/contact">Contact</Link></div>
             <div><h3>Resources</h3><Link to="/insights">Insights</Link><Link to="/careers">Careers</Link><Link to="/faq">FAQs</Link><Link to="/quote">Request a quote</Link></div>
+          </div>
+          <div className="footer-contact">
+            <h3>Get in touch</h3>
+            {contactEmail && <a className="footer-contact-row" href={gmailComposeUrl(contactEmail)} target="_blank" rel="noreferrer"><span className="footer-contact-icon"><Mail size={16} /></span><span><small>Email</small><strong>{contactEmail}</strong></span></a>}
+            {contactPhone && <a className="footer-contact-row" href={`tel:+${contactPhone}`}><span className="footer-contact-icon"><PhoneCall size={16} /></span><span><small>Phone</small><strong>{formatPhone(contactPhone)}</strong></span></a>}
+            <div className="footer-contact-row footer-location"><span className="footer-contact-icon"><MapPin size={16} /></span><span><small>Working</small><strong>Remote-first collaboration</strong></span></div>
+            {contactPhone && <a className="footer-social-button" href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer" aria-label="Chat with InnoVixus on WhatsApp"><MessageCircle size={18} /><span>WhatsApp</span><ArrowUpRight size={14} /></a>}
           </div>
         </div>
         <div className="container footer-bottom"><span>© {new Date().getFullYear()} InnoVixus. All rights reserved.</span><div className="footer-legal-links"><Link to="/privacy">Privacy</Link><Link to="/terms">Terms</Link><Link to="/cookies">Cookies</Link><Link to="/admin/login">Admin</Link></div></div>
