@@ -5,7 +5,7 @@ import { api, assetUrl, useSeo } from "../api.js";
 import { ArticleCards, ProjectCards, ServiceCards, StateMessage } from "../components/Content.jsx";
 import { InquiryForm } from "../components/InquiryForm.jsx";
 import { PageIntro, Reveal, SectionHeading } from "../components/SiteLayout.jsx";
-import { contactEmail, contactPhone, formatPhone } from "../contact.js";
+import { contactEmail, contactPhone, formatPhone, gmailComposeUrl } from "../contact.js";
 
 function usePublic(resource, params = "") {
   // Public API resource load karta hai; stale component par response apply na ho isliye active guard hai.
@@ -510,7 +510,7 @@ export function ContactPage() {
             <p>Share a detailed brief, ask a quick question or discuss an existing product. We’ll keep the conversation focused on your goals.</p>
           </Reveal>
           <div className="contact-channel-grid">
-            {contactEmail && <a className="contact-channel" href={`mailto:${contactEmail}`}>
+            {contactEmail && <a className="contact-channel" href={gmailComposeUrl(contactEmail)} target="_blank" rel="noreferrer">
               <span className="contact-channel-icon"><Mail size={19} /></span>
               <span><small>Email</small><strong>{contactEmail}</strong></span>
               <ArrowUpRight size={16} />

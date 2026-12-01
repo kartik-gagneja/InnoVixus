@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ArrowUpRight, Mail, MessageCircle, Menu, PhoneCall, X } from "lucide-react";
 import { BrandMark } from "./BrandMark.jsx";
-import { contactEmail, contactPhone, formatPhone } from "../contact.js";
+import { contactEmail, contactPhone, formatPhone, gmailComposeUrl } from "../contact.js";
 
 // Header ke menu links aur unke mega-menu groups ka data.
 const links = [
@@ -90,7 +90,7 @@ export function SiteLayout() {
             </div> : <NavLink key={to} to={to} className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>{label}</NavLink>)}
           </nav>
           <div className="header-actions" role="group" aria-label="Contact options">
-            {contactEmail && <a className="header-icon" href={`mailto:${contactEmail}`} aria-label={`Email InnoVixus at ${contactEmail}`} title={`Email ${contactEmail}`}><Mail size={18} /></a>}
+            {contactEmail && <a className="header-icon" href={gmailComposeUrl(contactEmail)} target="_blank" rel="noreferrer" aria-label={`Email InnoVixus at ${contactEmail}`} title={`Email ${contactEmail}`}><Mail size={18} /></a>}
             {contactPhone && <a className="header-icon" href={`tel:+${contactPhone}`} aria-label={`Call InnoVixus at ${formatPhone(contactPhone)}`} title={`Call ${formatPhone(contactPhone)}`}><PhoneCall size={18} /></a>}
             {contactPhone && <a className="header-icon header-whatsapp" href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp"><MessageCircle size={19} /></a>}
           </div>
