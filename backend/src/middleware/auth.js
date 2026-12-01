@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { Admin } from "../database/models/index.js";
 
+// Session cookie ka JWT verify karke active admin ko request context mein attach karta hai.
 export async function requireAuth(req, res, next) {
   const token = req.cookies?.admin_session;
   if (!token) return res.status(401).json({ message: "Please sign in to continue." });
@@ -18,6 +19,7 @@ export async function requireAuth(req, res, next) {
   }
 }
 
+// Route ko sirf diye gaye admin roles ke liye allow karta hai.
 export function allowRoles(...roles) {
   return (req, res, next) => {
     if (!req.admin || !roles.includes(req.admin.role)) {

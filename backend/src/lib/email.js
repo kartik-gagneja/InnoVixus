@@ -2,6 +2,7 @@ import nodemailer from "nodemailer";
 
 let transport;
 
+// SMTP config na ho to app bina mail notification ke chal sakti hai; transport lazily create hota hai.
 function getTransport() {
   if (!process.env.SMTP_HOST || !process.env.SMTP_FROM) return null;
   transport ??= nodemailer.createTransport({
@@ -13,6 +14,7 @@ function getTransport() {
   return transport;
 }
 
+// Team ko submission notification bhejta hai; mail fail ho to saved request ko rollback nahi karta.
 export async function notifyTeam(subject, text) {
   const mailer = getTransport();
   if (!mailer) return { sent: false, configured: false };

@@ -8,6 +8,7 @@ import { applicationInput, inquiryInput, parseInput } from "../lib/validation.js
 import { notifyTeam } from "../lib/email.js";
 
 const router = Router();
+// Resume filename random hota hai; files private directory mein size/type limits ke saath store hoti hain.
 const storage = multer.diskStorage({
   destination: (req, file, done) => done(null, privateUploadsDirectory),
   filename: (req, file, done) => done(null, `${crypto.randomUUID()}${path.extname(file.originalname).toLowerCase()}`)
@@ -31,6 +32,7 @@ const resumeUpload = multer({
   }
 });
 
+// Public listing sirf published content (ya current open jobs) return karti hai; query filters supported hain.
 router.get("/:resource", async (req, res) => {
   const Model = contentModels[req.params.resource];
   if (!Model) return res.status(404).json({ message: "Content not found." });
@@ -43,12 +45,14 @@ router.get("/:resource", async (req, res) => {
   return res.json({ items: records });
 });
 
+// Homepage/About jaise single published page ko slug se fetch karta hai.
 router.get("/pages/:slug", async (req, res) => {
   const page = await contentModels.pages.findOne({ slug: req.params.slug, status: "published" }).lean();
   if (!page) return res.status(404).json({ message: "Page not found." });
   return res.json({ item: page });
 });
 
+// Honeypot aur schema validation ke baad inquiry database mein save hoti hai, phir optional email notice.
 router.post("/inquiries", async (req, res) => {
   if (req.body.website) return res.status(400).json({ message: "The form could not be submitted." });
   const input = parseInput(inquiryInput, req.body);
@@ -60,6 +64,7 @@ router.post("/inquiries", async (req, res) => {
   return res.status(201).json({ message, id: inquiry.id });
 });
 
+// Resume receive karke open job verify karta hai; invalid request par uploaded private file cleanup hoti hai.
 router.post("/applications", resumeUpload.single("resume"), async (req, res) => {
   if (req.body.website) {
     if (req.file) await import("node:fs/promises").then(({ unlink }) => unlink(req.file.path));
@@ -89,6 +94,7 @@ router.post("/applications", resumeUpload.single("resume"), async (req, res) => 
   }
 });
 
+// Email ko unique rakhte hue consented newsletter subscription create ya existing record return karta hai.
 router.post("/subscribers", async (req, res) => {
   const input = parseInput(inquiryInput.pick({ email: true, consent: true }), { email: req.body.email, consent: req.body.consent });
   const subscriber = await Subscriber.findOneAndUpdate({ email: input.email }, { $setOnInsert: input }, { new: true, upsert: true, runValidators: true });

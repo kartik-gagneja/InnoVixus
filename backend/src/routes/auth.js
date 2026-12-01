@@ -13,6 +13,7 @@ const passwordSchema = z.object({
   newPassword: z.string().min(12, "Use at least 12 characters.").max(200)
 });
 
+// Session cookie ko HTTP-only rakhta hai; production cross-site setup env ke hisaab se secure hota hai.
 function sessionCookieOptions() {
   return {
     httpOnly: true,
@@ -23,6 +24,7 @@ function sessionCookieOptions() {
   };
 }
 
+// Credentials validate, password hash compare aur signed session cookie issue karta hai.
 router.post("/login", async (req, res) => {
   const input = parseInput(loginSchema, req.body);
   const admin = await Admin.findOne({ email: input.email.toLowerCase(), active: true }).select("+passwordHash");
@@ -34,13 +36,16 @@ router.post("/login", async (req, res) => {
   return res.json({ admin: { id: admin.id, name: admin.name, email: admin.email, role: admin.role } });
 });
 
+// Browser ka admin session cookie clear karke logout complete karta hai.
 router.post("/logout", (req, res) => {
   res.clearCookie("admin_session", { httpOnly: true, secure: process.env.COOKIE_SECURE === "true", sameSite: process.env.COOKIE_SECURE === "true" ? "none" : "lax", path: "/" });
   return res.json({ message: "You have been signed out." });
 });
 
+// Current cookie se authenticated admin ka basic profile frontend ko deta hai.
 router.get("/me", requireAuth, (req, res) => res.json({ admin: req.admin }));
 
+// Current password verify karke naya hash save karta hai; phir purana session invalidate hota hai.
 router.patch("/password", requireAuth, async (req, res) => {
   const input = parseInput(passwordSchema, req.body);
   const admin = await Admin.findById(req.admin.id).select("+passwordHash");

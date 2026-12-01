@@ -5,6 +5,7 @@ export default defineConfig({
   plugins: [react()],
   envDir: "..",
   server: {
+    // Local dev mein API aur media requests backend server (port 5000) tak forward hoti hain.
     proxy: { "/api": "http://localhost:5000", "/media": "http://localhost:5000" }
   }
 });

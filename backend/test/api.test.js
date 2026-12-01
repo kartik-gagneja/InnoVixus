@@ -17,6 +17,7 @@ describe("website API", () => {
   let contentModels;
   let applicationId;
 
+  // Har test ke liye isolated MongoDB, Express app aur role-specific cookie agents tayyar hote hain.
   before(async () => {
     process.env.JWT_SECRET = "test-secret-with-more-than-thirty-two-characters";
     process.env.CLIENT_ORIGIN = "http://localhost:5173";
@@ -36,6 +37,7 @@ describe("website API", () => {
     ]);
   });
 
+  // Resume fixture, database aur temporary uploads test suite ke baad clean up hote hain.
   after(async () => {
     const privateUploads = path.resolve("uploads", "private");
     if (applicationId) {
@@ -49,6 +51,7 @@ describe("website API", () => {
     await fs.rmdir(path.resolve("uploads")).catch(() => {});
   });
 
+  // Health endpoint aur public listing verify karte hain ki draft content expose na ho.
   it("serves health and only published public content", async () => {
     const service = await contentModels.services.create({ title: "Test service", slug: "test-service", status: "published" });
     await contentModels.services.create({ title: "Private draft", slug: "private-draft", status: "draft" });
@@ -58,6 +61,7 @@ describe("website API", () => {
     assert.deepEqual(response.body.items.map((item) => item._id), [service.id]);
   });
 
+  // Invalid inquiry reject honi chahiye; valid quote persist hokar new status mein aati hai.
   it("validates and stores contact inquiries", async () => {
     await request.post("/api/public/inquiries").send({ name: "Taylor", email: "invalid", message: "A valid message", consent: true }).expect(400);
     assert.equal(await Inquiry.countDocuments(), 0);
@@ -68,6 +72,7 @@ describe("website API", () => {
     assert.equal(await Inquiry.countDocuments({ kind: "quote", status: "new" }), 1);
   });
 
+  // Login/session, CMS publish flow aur editor/recruiter ke role permissions check karta hai.
   it("protects the CMS and supports role-aware content publishing", async () => {
     await request.get("/api/admin/dashboard").expect(401);
     await adminAgent.post("/api/auth/login").send({ email: "admin@example.test", password: "safe-test-password-2026" }).expect(200);
@@ -87,6 +92,7 @@ describe("website API", () => {
     await adminAgent.get("/api/admin/dashboard").expect(401);
   });
 
+  // Resume upload, recruiter-only review/download aur application cleanup ka end-to-end coverage.
   it("accepts a resume for an open role and restricts candidate access by role", async () => {
     const job = await contentModels.jobs.create({ title: "QA Engineer", slug: "qa-engineer", status: "open" });
     const application = await request.post("/api/public/applications")

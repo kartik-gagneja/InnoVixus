@@ -9,7 +9,9 @@ const resourceNames = {
   pages: "Pages", services: "Services", projects: "Projects", technologies: "Technologies", industries: "Industries",
   blogs: "Insights", jobs: "Careers", testimonials: "Testimonials", team: "Team", faqs: "FAQs"
 };
+// Admin roles aur navigation/actions mein unki access boundaries.
 const roles = ["admin", "editor", "recruiter", "support"];
+// Form fields resource ke hisaab se define hain, taaki ek editor alag-alag content types manage kar sake.
 const contentFields = {
   pages: [["title", "Title"], ["slug", "URL slug"], ["summary", "Short intro", "textarea"], ["description", "Page copy", "textarea"], ["mission", "Mission statement", "textarea"], ["vision", "Vision statement", "textarea"], ["body", "Additional content", "textarea"], ["image", "Image URL"]],
   services: [["title", "Service name"], ["slug", "URL slug"], ["category", "Category"], ["summary", "Short summary", "textarea"], ["description", "Description", "textarea"], ["body", "Process & deliverables", "textarea"], ["faqs", "FAQs (question | answer, one per line)", "faqs"], ["image", "Image URL"], ["sortOrder", "Sort order", "number"]],
@@ -23,6 +25,7 @@ const contentFields = {
   faqs: [["title", "Question"], ["slug", "Slug"], ["summary", "Answer", "textarea"], ["category", "Topic"], ["sortOrder", "Sort order", "number"]]
 };
 const contentStatusOptions = ["draft", "published", "archived", "open", "closed"];
+// Stored values ko edit form ke readable input format mein convert karta hai.
 const fieldValue = (item, key, kind) => {
   if (kind === "tags") return (item?.[key] || []).join(", ");
   if (kind === "links") return (item?.[key] || []).map((link) => `${link.label} | ${link.url}`).join("\n");
@@ -34,6 +37,7 @@ const fieldValue = (item, key, kind) => {
   return item?.[key] ?? "";
 };
 
+// Comma/newline wale admin inputs ko API ke expected arrays/objects mein badalta hai.
 function parseField(value, kind) {
   if (kind === "tags") return String(value).split(",").map((entry) => entry.trim()).filter(Boolean);
   if (kind === "links") return String(value).split("\n").map((line) => {
@@ -50,6 +54,7 @@ function parseField(value, kind) {
 }
 
 export function AdminLoginPage() {
+  // Login se pehle existing session check karta hai; warna credentials backend ko bhejta hai.
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
   const [state, setState] = useState({ loading: false, error: "" });
@@ -85,6 +90,7 @@ export function AdminLoginPage() {
 }
 
 function ProtectedAdmin() {
+  // Har protected admin route ke liye current session verify karta hai.
   const [state, setState] = useState({ loading: true, admin: null, error: "" });
   const [reload, setReload] = useState(0);
   useEffect(() => {
@@ -99,11 +105,13 @@ function ProtectedAdmin() {
 }
 
 function AdminLayout({ admin, onAuthChanged }) {
+  // Signed-in admin ka sidebar/topbar banata hai; role ke mutabik links dikhata hai.
   const navigate = useNavigate();
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   async function logout() {
+    // Logout backend session invalidate karta hai, phir login screen par bhejta hai.
     setLoggingOut(true);
     setLogoutError("");
     try {
@@ -115,6 +123,7 @@ function AdminLayout({ admin, onAuthChanged }) {
       setLoggingOut(false);
     }
   }
+  // Sidebar links roles se gate hote hain; data access ki final permission backend bhi check karta hai.
   const contentAccess = ["admin", "editor"].includes(admin.role);
   const leadAccess = ["admin", "support"].includes(admin.role);
   const careerAccess = ["admin", "recruiter"].includes(admin.role);
@@ -137,10 +146,12 @@ function AdminLayout({ admin, onAuthChanged }) {
 }
 
 export function AdminRoute() {
+  // Route tree ke liye authentication wrapper.
   return <ProtectedAdmin />;
 }
 
 export function AdminDashboard() {
+  // Role ke hisaab se dashboard stats aur relevant shortcuts fetch/render karta hai.
   const { admin } = useOutletContext();
   const [state, setState] = useState({ stats: null, error: "", loading: true });
   const [reload, setReload] = useState(0);
@@ -151,6 +162,7 @@ export function AdminDashboard() {
     return () => { active = false; };
   }, [reload]);
   const stats = state.stats || {};
+  // Dashboard par wahi counters dikhte hain jinke workflow ka access is role ko hai.
   const canEditContent = ["admin", "editor"].includes(admin.role);
   const canManageLeads = ["admin", "support"].includes(admin.role);
   const canManageHiring = ["admin", "recruiter"].includes(admin.role);
@@ -172,6 +184,7 @@ export function AdminDashboard() {
 }
 
 export function ContentManager() {
+  // Resource-based CMS: list/search/filter, edit/create modal, upload aur delete sab yahin handle hote hain.
   const { resource } = useParams();
   const label = resourceNames[resource];
   const [items, setItems] = useState([]);
@@ -185,6 +198,7 @@ export function ContentManager() {
   const [uploadingImage, setUploadingImage] = useState(false);
   const fields = useMemo(() => [...(contentFields[resource] || contentFields.pages), ["metaTitle", "SEO title"], ["metaDescription", "SEO description", "textarea"]], [resource]);
   const load = useCallback(async () => {
+    // Search/status/page ko query params bana kar current resource ki list reload karta hai.
     setState({ loading: true, error: "", message: "" });
     try {
       const params = new URLSearchParams();
@@ -202,6 +216,7 @@ export function ContentManager() {
   useEffect(() => { load(); }, [load, reload]);
   if (!label) return <Navigate to="/admin" replace />;
   async function deleteItem(item) {
+    // Irreversible delete se pehle confirmation leta hai, phir list refresh karta hai.
     if (!window.confirm(`Delete “${item.title}”? This cannot be undone.`)) return;
     try {
       await api(`/admin/content/${resource}/${item._id}`, { method: "DELETE" });
@@ -212,6 +227,7 @@ export function ContentManager() {
     }
   }
   async function uploadImage(event, key) {
+    // Image ko multipart upload karke returned URL ko editor ke matching field mein set karta hai.
     const fileInput = event.currentTarget;
     const targetForm = fileInput.form;
     const file = fileInput.files?.[0];
@@ -232,6 +248,7 @@ export function ContentManager() {
     }
   }
   async function saveItem(event) {
+    // Form fields ko typed API payload mein convert karke create (POST) ya update (PATCH) karta hai.
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const payload = {};
@@ -287,6 +304,7 @@ const recordConfig = {
 };
 
 export function RecordsManager({ resource }) {
+  // Inquiries aur job applications ka common inbox: search, status, internal notes aur delete.
   const config = recordConfig[resource];
   const [items, setItems] = useState([]);
   const [search, setSearch] = useState("");
@@ -314,6 +332,7 @@ export function RecordsManager({ resource }) {
     return () => { active = false; };
   }, [resource, search, status, page, reload]);
   async function updateRecord(id, patch) {
+    // Status ya notes save karke current record ko server se sync karta hai.
     try {
       await api(`/admin/${resource}/${id}`, { method: "PATCH", body: JSON.stringify(patch) });
       setState({ loading: false, error: "", message: "Record updated." });
@@ -324,6 +343,7 @@ export function RecordsManager({ resource }) {
     }
   }
   async function deleteRecord(item) {
+    // Submission delete karne se pehle confirmation zaroori hai.
     if (!window.confirm(`Delete this ${resource === "inquiries" ? "inquiry" : "application"} from ${item.name}? This cannot be undone.`)) return;
     try {
       await api(`/admin/${resource}/${item._id}`, { method: "DELETE" });
@@ -335,6 +355,7 @@ export function RecordsManager({ resource }) {
     }
   }
   async function downloadResume(id) {
+    // Authenticated request se private resume download karke browser download trigger karta hai.
     try {
       const response = await fetch(`/api/admin/applications/${id}/resume`, { credentials: "include" });
       if (!response.ok) throw new Error((await response.json()).message || "Resume download failed.");
@@ -364,6 +385,7 @@ export function RecordsManager({ resource }) {
 }
 
 export function SubscribersManager() {
+  // Newsletter subscribers ki searchable/paginated list aur removal action.
   const [items, setItems] = useState([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -394,6 +416,7 @@ export function SubscribersManager() {
 }
 
 export function ProfilePage() {
+  // Current admin ka profile/password update; admin role ko team accounts banane ka extra form milta hai.
   const { admin, onAuthChanged } = useOutletContext();
   const navigate = useNavigate();
   const [profile, setProfile] = useState({ name: admin.name });
@@ -401,16 +424,19 @@ export function ProfilePage() {
   const [account, setAccount] = useState({ name: "", email: "", password: "", role: "editor" });
   const [state, setState] = useState({ error: "", message: "" });
   async function saveProfile(event) {
+    // Profile update ke baad parent session data ko dobara fetch karwata hai.
     event.preventDefault();
     try { const result = await api("/admin/profile", { method: "PATCH", body: JSON.stringify(profile) }); setState({ error: "", message: `Profile updated for ${result.admin.name}.` }); onAuthChanged(); }
     catch (error) { setState({ error: error.message, message: "" }); }
   }
   async function updatePassword(event) {
+    // Password badalne par current session end ho sakta hai, isliye login par redirect hota hai.
     event.preventDefault();
     try { const result = await api("/auth/password", { method: "PATCH", body: JSON.stringify(password) }); setState({ error: "", message: result.message }); setPassword({ currentPassword: "", newPassword: "" }); navigate("/admin/login", { replace: true }); }
     catch (error) { setState({ error: error.message, message: "" }); }
   }
   async function createAccount(event) {
+    // Admin-only invite workflow: naye user ka initial role aur temporary password bhejta hai.
     event.preventDefault();
     try { const result = await api("/admin/admins", { method: "POST", body: JSON.stringify(account) }); setState({ error: "", message: `Created ${result.admin.role} account for ${result.admin.email}.` }); setAccount({ name: "", email: "", password: "", role: "editor" }); event.target.reset(); }
     catch (error) { setState({ error: error.message, message: "" }); }
@@ -423,6 +449,7 @@ export function ProfilePage() {
 }
 
 export function AdminsManager() {
+  // Admin accounts ke roles/active access ko update aur account access remove karta hai.
   const [items, setItems] = useState([]);
   const [state, setState] = useState({ loading: true, error: "", message: "" });
   const [reload, setReload] = useState(0);
@@ -435,6 +462,7 @@ export function AdminsManager() {
     return () => { active = false; };
   }, [reload]);
   async function update(item, patch) {
+    // Server response ke baad local row ko turant update karta hai.
     try {
       const { admin: updated } = await api(`/admin/admins/${item._id}`, { method: "PATCH", body: JSON.stringify(patch) });
       setItems((current) => current.map((entry) => entry._id === updated._id ? { ...entry, ...updated } : entry));
@@ -444,6 +472,7 @@ export function AdminsManager() {
     }
   }
   async function remove(item) {
+    // Access removal se pehle confirmation dikhata hai.
     if (!window.confirm(`Remove admin access for ${item.email}?`)) return;
     try {
       await api(`/admin/admins/${item._id}`, { method: "DELETE" });
@@ -461,5 +490,6 @@ export function AdminsManager() {
 }
 
 export function AdminNotFound() {
+  // Admin URL galat ho to dashboard par lautne ka option deta hai.
   return <div className="admin-empty"><h2>Admin page not found</h2><Link className="text-link" to="/admin">Return to dashboard <ArrowUpRight size={15} /></Link></div>;
 }

@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 
 const { Schema } = mongoose;
 
+// Shared fields ka schema: pages, services, projects, jobs aur baaki CMS resources isi shape ko use karte hain.
 const contentSchema = new Schema(
   {
     title: { type: String, trim: true, maxlength: 180 },
@@ -49,11 +50,13 @@ contentSchema.index({ slug: 1 }, { unique: true, sparse: true });
 contentSchema.index({ status: 1, sortOrder: 1, updatedAt: -1 });
 contentSchema.index({ title: "text", summary: "text", description: "text", body: "text" });
 
+// Resource name se matching Mongoose model banata hai; existing model ho to reuse karta hai.
 const resourceNames = ["services", "projects", "technologies", "industries", "blogs", "jobs", "testimonials", "team", "faqs", "pages"];
 export const contentModels = Object.fromEntries(
   resourceNames.map((name) => [name, mongoose.models[name] || mongoose.model(name, contentSchema, name)])
 );
 
+// Admin login/access data; password hash query mein explicitly maangne tak select nahi hota.
 const adminSchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -65,6 +68,7 @@ const adminSchema = new Schema(
   { timestamps: true }
 );
 
+// Public contact/quote form submissions aur admin follow-up details.
 const inquirySchema = new Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -82,6 +86,7 @@ const inquirySchema = new Schema(
   { timestamps: true }
 );
 
+// Candidate application metadata; resume ka content private storage mein alag file ke roop mein rehta hai.
 const applicationSchema = new Schema(
   {
     job: { type: Schema.Types.ObjectId, ref: "jobs" },
@@ -98,6 +103,7 @@ const applicationSchema = new Schema(
   { timestamps: true }
 );
 
+// Consent record ke saath newsletter subscribers; email unique rakha gaya hai.
 const subscriberSchema = new Schema(
   { email: { type: String, required: true, unique: true, lowercase: true, trim: true, maxlength: 254 }, consent: { type: Boolean, required: true } },
   { timestamps: true }

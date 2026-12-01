@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ArrowUpRight, MessageCircle, Menu, PhoneCall, X } from "lucide-react";
 import { BrandMark } from "./BrandMark.jsx";
 
+// Header ke menu links aur unke mega-menu groups ka data.
 const links = [
   ["Home", "/"],
   ["About", "/about", [["Inside InnoVixus", ["About us", "/about"], ["Our approach", "/about#approach"], ["FAQs", "/faq"]]]],
@@ -12,12 +13,14 @@ const links = [
 ];
 
 export function ScrollReset() {
+  // Route ka path badalte hi user ko naye page ke top par le jaata hai.
   const { pathname } = useLocation();
   useEffect(() => { window.scrollTo({ top: 0, behavior: "instant" }); }, [pathname]);
   return null;
 }
 
 export function Reveal({ children, className = "" }) {
+  // Section viewport mein aane par reveal hota hai; unsupported browser mein seedha visible rehta hai.
   const [visible, setVisible] = useState(false);
   const ref = useRef(null);
   useEffect(() => {
@@ -39,6 +42,7 @@ export function Reveal({ children, className = "" }) {
 }
 
 export function SiteLayout() {
+  // Public site ka shared header, responsive navigation, page slot aur footer manage karta hai.
   const [menuOpen, setMenuOpen] = useState(false);
   const [megaOpen, setMegaOpen] = useState(null);
   const hoverTimer = useRef(null);
@@ -48,11 +52,13 @@ export function SiteLayout() {
   const isAboutPage = location.pathname === "/about";
   const contactPhone = (import.meta.env.VITE_WHATSAPP_PHONE || "919549462488").replace(/\D/g, "");
   useEffect(() => {
+    // Navigation ke baad mobile/mega menu band karke pending hover timer clear karte hain.
     setMenuOpen(false);
     setMegaOpen(null);
     window.clearTimeout(hoverTimer.current);
   }, [location.pathname]);
   useEffect(() => {
+    // Scroll position se header ka compact appearance toggle hota hai.
     const update = () => setScrolled(window.scrollY > 24);
     window.addEventListener("scroll", update, { passive: true });
     return () => window.removeEventListener("scroll", update);
@@ -66,6 +72,7 @@ export function SiteLayout() {
       </svg></div>}
       <ScrollReset />
       <a className="skip-link" href="#main">Skip to content</a>
+      {/* Sticky header: desktop mega menus, mobile toggle aur direct contact actions. */}
       <header className={`site-header ${scrolled ? "header-scrolled" : ""}`}>
         <div className="nav-shell container">
           <Link className="brand" to="/" aria-label="InnoVixus home">
@@ -75,6 +82,7 @@ export function SiteLayout() {
           <button className="mobile-menu" type="button" aria-label={menuOpen ? "Close menu" : "Open menu"} aria-expanded={menuOpen} aria-controls="main-navigation" onClick={() => setMenuOpen(!menuOpen)}>
             {menuOpen ? <X size={21} /> : <Menu size={21} />}
           </button>
+          {/* NavLink current route ko highlight karta hai; grouped links hover/focus par mega menu kholte hain. */}
           <nav id="main-navigation" className={`main-nav ${menuOpen ? "nav-open" : ""}`} aria-label="Main navigation">
             {links.map(([label, to, groups]) => groups ? <div className="nav-item" key={to} onMouseEnter={() => { window.clearTimeout(hoverTimer.current); setMegaOpen(label); }} onMouseLeave={() => { hoverTimer.current = window.setTimeout(() => setMegaOpen((open) => open === label ? null : open), 180); }}>
               <NavLink to={to} className={({ isActive }) => `nav-link nav-trigger ${isActive || megaOpen === label ? "active" : ""}`} aria-expanded={megaOpen === label} onFocus={() => setMegaOpen(label)}>{label}</NavLink>
@@ -87,7 +95,9 @@ export function SiteLayout() {
           </div>
         </div>
       </header>
+      {/* Har public route ka page content yahan insert hota hai. */}
       <main id="main"><Outlet /></main>
+      {/* Footer links public pages, resources, legal pages aur admin login tak le jaate hain. */}
       <footer className="site-footer">
         <div className="container footer-main">
           <div className="footer-brand">
@@ -110,9 +120,11 @@ export function SiteLayout() {
 }
 
 export function PageIntro({ eyebrow, title, lead, className = "" }) {
+  // Listing/static pages ke liye consistent eyebrow, title aur optional intro text.
   return <section className={`page-intro container ${className}`}><span className="eyebrow">{eyebrow}</span><h1>{title}</h1>{lead && <p className="intro-lead">{lead}</p>}</section>;
 }
 
 export function SectionHeading({ eyebrow, title, copy, link, to }) {
+  // Content sections ka reusable heading; zarurat par right-side navigation link bhi leta hai.
   return <div className="section-heading"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2>{copy && <p>{copy}</p>}</div>{link && <Link className="text-link" to={to}>{link} <ArrowUpRight size={16} /></Link>}</div>;
 }

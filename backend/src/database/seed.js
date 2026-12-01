@@ -3,7 +3,9 @@ import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
 import { Admin, contentModels } from "./models/index.js";
 
+// Initial CMS data; draft records ko admin review ke baad publish kiya ja sakta hai.
 const seed = [
+  // Home/About page copy, metadata aur company details.
   ["pages", {
     title: "Technology that moves your ideas forward.", slug: "home", category: "home",
     summary: "We bring product thinking, design and engineering together to turn ambitious plans into useful digital experiences.",
@@ -17,6 +19,7 @@ const seed = [
     vision: "Make reliable, creative technology easier for businesses to use, whether they need a website, mobile app, AI, cybersecurity, or video.",
     body: "From early planning to the finished product, we focus on clear communication, practical decisions, and experiences that are easy to use. Our approach is shaped by your audience, goals, and constraints, not a one-size-fits-all package."
   }],
+  // Public service catalog: summary, deliverables aur expected outcome ke saath.
   ["services", [
     ["Web Development", "web-development", "Web platforms", "Fast, clear websites and web applications built around how your business works.", "From your first landing page to a feature-rich customer portal, we design and develop web experiences that are easy to use, simple to manage and ready to grow.", "Business websites and landing pages|Customer portals and web applications|Content management and integrations", "A responsive, accessible web presence that gives customers a clear path to take action."],
     ["Mobile App Development", "mobile-app-development", "Android & iOS", "Useful mobile experiences that put your business in your customers’ hands.", "We shape mobile apps around real journeys, from onboarding and booking to payments, notifications and account management. Each screen is designed for a focused experience on the go.", "Android and iOS application design|Customer journeys and in-app flows|API integration, testing and release support", "A polished mobile product that keeps your service close to the people who rely on it."],
@@ -30,6 +33,7 @@ const seed = [
     title, slug, category, summary, description, includes: includes.split("|"), outcomes,
     status: "published", sortOrder: index
   }))],
+  // Technology stack aur service capability records.
   ["technologies", ...[
     ["JavaScript", "Languages"], ["TypeScript", "Languages"], ["Python", "Languages"], ["React", "Frontend"],
     ["Next.js", "Frontend"], ["React Native", "Mobile"], ["Flutter", "Mobile"], ["Node.js", "Backend"],
@@ -53,9 +57,11 @@ const seed = [
     title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), category,
     status: "published", sortOrder: 14 + index
   }))],
+  // Industry examples draft rehte hain jab tak verified company experience add na ho.
   ["industries", ...["Healthcare", "Education", "Finance", "Retail", "Real estate", "Manufacturing", "Logistics", "Travel"].map((title, index) => ({
     title, slug: title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), summary: "Add relevant, verified industry experience before publishing.", status: "draft", sortOrder: index
   }))],
+  // Starter FAQ answers aur editorial draft.
   ["faqs", ...[
     ["How do we get started?", "Share your goals through the contact form and our team can follow up about next steps."],
     ["Can you work with an existing product?", "Engagement scope depends on your needs. Contact us with a brief overview to discuss fit."],
@@ -65,6 +71,7 @@ const seed = [
 ];
 
 try {
+  // Admin credentials env se aate hain; password hash karke hi database mein save hota hai.
   await mongoose.connect(process.env.MONGODB_URI);
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
   const password = process.env.ADMIN_PASSWORD;
@@ -74,6 +81,7 @@ try {
   }
   const existingAdmin = await Admin.findOne({ email });
   if (!existingAdmin) await Admin.create({ name, email, passwordHash: await bcrypt.hash(password, 12), role: "admin" });
+  // $setOnInsert seed ko repeat chalane par existing content overwrite karne se bachata hai.
   for (const [resource, ...records] of seed) {
     for (const record of records) await contentModels[resource].updateOne({ slug: record.slug }, { $setOnInsert: record }, { upsert: true });
   }

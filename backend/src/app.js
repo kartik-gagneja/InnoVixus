@@ -14,11 +14,13 @@ import { mediaDirectory, privateUploadsDirectory } from "./lib/storage.js";
 
 export async function createApp() {
   const app = express();
+  // App start hone se pehle public media aur private resumes ke folders ensure karta hai.
   await Promise.all([
     fs.mkdir(privateUploadsDirectory, { recursive: true }),
     fs.mkdir(mediaDirectory, { recursive: true })
   ]);
   app.disable("x-powered-by");
+  // Common HTTP security headers aur allowed frontend origins ke saath credentialed CORS.
   app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
   const allowedOrigins = (process.env.CLIENT_ORIGIN || "http://localhost:5173")
     .split(",")
@@ -33,14 +35,18 @@ export async function createApp() {
   }));
   app.use(express.json({ limit: "1mb" }));
   app.use(cookieParser());
+  // Sirf public media static serve hota hai; private uploads direct URL se expose nahi hote.
   app.use("/media", express.static(mediaDirectory, { dotfiles: "deny", index: false, maxAge: "1d" }));
+  // Login guessing aur public form/API spam ko rate limit karta hai.
   app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false }));
   app.use("/api/public", rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: "draft-7", legacyHeaders: false }));
   app.get("/api/health", (req, res) => res.json({ status: "ok", database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" }));
+  // API endpoints ko auth, public aur admin route groups mein mount karta hai.
   app.use("/api/auth", authRoutes);
   app.use("/api/public", publicRoutes);
   app.use("/api/admin", adminRoutes);
   if (process.env.NODE_ENV === "production") {
+    // Production mein built React assets serve karta hai; frontend routes ko SPA entry par fallback milta hai.
     const clientBuild = path.resolve("..", "frontend", "dist");
     app.use(express.static(clientBuild));
     app.use((req, res, next) => {
@@ -50,6 +56,7 @@ export async function createApp() {
       return res.sendFile(path.join(clientBuild, "index.html"), (error) => error && next(error));
     });
   }
+  // Unknown URL aur thrown errors ko last mein consistent JSON responses mein badalta hai.
   app.use(notFound);
   app.use(errorHandler);
   return app;

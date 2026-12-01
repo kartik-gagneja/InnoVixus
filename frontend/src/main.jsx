@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
 import "./styles.css";
 
+// Root DOM node mein React app mount hoti hai; StrictMode development mein issues pakadne mein help karta hai.
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>

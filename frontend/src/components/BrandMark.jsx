@@ -1,4 +1,5 @@
 export function BrandMark() {
+  // Chhota inline SVG brand icon, bina extra image request ke.
   return (
     <span className="brand-mark" aria-hidden="true">
       <svg viewBox="0 0 36 36" focusable="false">

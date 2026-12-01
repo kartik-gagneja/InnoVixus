@@ -7,6 +7,7 @@ import { InquiryForm } from "../components/InquiryForm.jsx";
 import { PageIntro, Reveal, SectionHeading } from "../components/SiteLayout.jsx";
 
 function usePublic(resource, params = "") {
+  // Public API resource load karta hai; stale component par response apply na ho isliye active guard hai.
   const [state, setState] = useState({ items: [], loading: true, error: "" });
   const [reload, setReload] = useState(0);
   useEffect(() => {
@@ -21,11 +22,13 @@ function usePublic(resource, params = "") {
 }
 
 function PageState({ state, noun, showEmpty = true }) {
+  // Listing pages ke loading/error/empty states ko ek jagah consistent rakhta hai.
   if (state.loading || state.error) return <StateMessage loading={state.loading} error={state.error} onRetry={state.retry} />;
   if (!state.items.length) return showEmpty ? <StateMessage empty /> : null;
   return <p className="sr-only" aria-live="polite">{state.items.length} {noun} loaded.</p>;
 }
 
+// About page par company ke core capability cards ke liye static display data.
 const aboutCapabilities = [
   { title: "Web Development", category: "Web", copy: "Responsive websites and web applications shaped around your business and customers.", infographicCopy: "Websites & web apps", icon: Code2 },
   { title: "App Development", category: "Android & iOS", copy: "Mobile app experiences that help customers connect with your services on the go.", infographicCopy: "Android & iOS apps", icon: Smartphone },
@@ -35,6 +38,7 @@ const aboutCapabilities = [
   { title: "Video Editing", category: "Creative", copy: "Polished video content for your brand, product, or next campaign.", infographicCopy: "Video for your brand", icon: Video }
 ];
 
+// Service detail API record unavailable ho to page content ke liye built-in fallback catalog.
 const serviceCatalog = [
   { slug: "web-development", title: "Web Development", category: "Web platforms", icon: Code2, summary: "Fast, clear websites and web applications built around how your business works.", description: "From your first landing page to a feature-rich customer portal, we design and develop web experiences that are easy to use, simple to manage and ready to grow.", includes: ["Business websites and landing pages", "Customer portals and web applications", "Content management and integrations"], outcomes: "A responsive, accessible web presence that gives customers a clear path to take action." },
   { slug: "mobile-app-development", title: "Mobile App Development", category: "Android & iOS", icon: Smartphone, summary: "Useful mobile experiences that put your business in your customers’ hands.", description: "We shape mobile apps around real journeys, from onboarding and booking to payments, notifications and account management. Each screen is designed for a focused experience on the go.", includes: ["Android and iOS application design", "Customer journeys and in-app flows", "API integration, testing and release support"], outcomes: "A polished mobile product that keeps your service close to the people who rely on it." },
@@ -47,6 +51,7 @@ const serviceCatalog = [
 ];
 
 function ServiceShowcase({ items }) {
+  // Service catalog ke cards banata hai; har card us service ke slug wale detail page tak jaata hai.
   return <div className="service-showcase-grid">{items.map((service, index) => {
     const Icon = service.icon;
     return <Reveal className="service-showcase-reveal" key={service.slug}><Link className="service-showcase-card" to={`/services/${service.slug}`} style={{ "--service-index": index }}>
@@ -57,6 +62,7 @@ function ServiceShowcase({ items }) {
 }
 
 function AboutTestimonials({ items }) {
+  // Testimonials ko teen-teen ke pages mein rotate karta hai; hover/focus par autoplay rukta hai.
   const [activePage, setActivePage] = useState(0);
   const [paused, setPaused] = useState(false);
   const pageCount = Math.ceil(items.length / 3);
@@ -75,10 +81,12 @@ function AboutTestimonials({ items }) {
   </div></section>;
 }
 function CTA({ title = "Have a meaningful challenge to solve?", copy = "Tell us what you’re working on. We’ll help you find a practical next step.", action = "Start a conversation", to = "/contact" }) {
+  // Pages ke neeche same call-to-action ko configurable text/link ke saath reuse karte hain.
   return <section className="cta-panel container"><div className="cta-glow" /><div><span className="eyebrow">Let’s make it real</span><h2>{title}</h2><p>{copy}</p></div><Link className="button button-light" to={to}>{action} <ArrowUpRight size={16} /></Link></section>;
 }
 
 function PromoPlatformIcon({ name }) {
+  // Social/contact promo tiles ke liye matching inline icon select karta hai.
   if (name === "Instagram") return <svg viewBox="0 0 48 48" aria-label={name}><defs><linearGradient id="instagram-gradient" x1="0" y1="1" x2="1" y2="0"><stop stopColor="#ffd45b"/><stop offset=".48" stopColor="#f04474"/><stop offset="1" stopColor="#8a48c8"/></linearGradient></defs><rect x="5" y="5" width="38" height="38" rx="11" fill="url(#instagram-gradient)"/><rect x="13" y="13" width="22" height="22" rx="7" fill="none" stroke="white" strokeWidth="3"/><circle cx="24" cy="24" r="5" fill="none" stroke="white" strokeWidth="3"/><circle cx="32" cy="16" r="2" fill="white"/></svg>;
   if (name === "WhatsApp") return <svg viewBox="0 0 48 48" aria-label={name}><circle cx="24" cy="23" r="18" fill="#25D366"/><path d="M14 38l2.2-6.1A16 16 0 1 1 22 39.7L14 42z" fill="none" stroke="#25D366" strokeWidth="2.2"/><path d="M19 15c-.7-.8-1.6-.7-2.2-.2-1.3 1.1-1.8 2.3-1.6 4.1.5 4.8 6.6 11.1 11.8 12.2 2 .4 3.7-.4 4.8-2 .5-.7.4-1.7-.4-2.2l-3.6-2c-.7-.4-1.4-.2-1.9.4l-1.3 1.5c-2.6-1.2-4.6-3.2-5.7-5.8l1.3-1.5c.5-.6.6-1.3.2-1.9z" fill="white"/></svg>;
   if (name === "LinkedIn") return <svg viewBox="0 0 48 48" aria-label={name}><rect x="4" y="4" width="40" height="40" rx="5" fill="#0A66C2"/><path fill="white" d="M13 19h5v16h-5zm2.5-7a2.9 2.9 0 1 1 0 5.8 2.9 2.9 0 0 1 0-5.8M21 19h4.8v2.2h.1c.7-1.3 2.3-2.7 4.8-2.7 5.1 0 6.1 3.3 6.1 7.6V35h-5v-7.9c0-1.9 0-4.3-2.6-4.3s-3 2-3 4.2V35h-5z"/></svg>;
@@ -86,6 +94,7 @@ function PromoPlatformIcon({ name }) {
 }
 
 function technologyIconFor(category = "") {
+  // API se aayi category ke naam ke basis par suitable icon choose karta hai.
   const value = category.toLowerCase();
   if (value.includes("mobile")) return Smartphone;
   if (value.includes("design")) return Palette;
@@ -97,6 +106,7 @@ function technologyIconFor(category = "") {
 }
 
 function TechnologyShowcase({ items }) {
+  // Technology cards ko carousel banata hai; reduced-motion preference aur focus/hover ko respect karta hai.
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -132,6 +142,7 @@ function TechnologyShowcase({ items }) {
   </div>;
 }
 
+// Home carousel ka fallback; published technology records milne par API list prefer hoti hai.
 const homeTechnologyCatalog = [
   { _id: "react", title: "React", category: "Frontend", summary: "Fast, accessible interfaces for responsive web products." },
   { _id: "nextjs", title: "Next.js", category: "Frontend", summary: "Production-ready web experiences with strong performance foundations." },
@@ -146,6 +157,7 @@ const homeTechnologyCatalog = [
 ];
 
 export function HomePage() {
+  // Homepage copy/SEO aur technologies load hote hain; hero copy ka built-in fallback bhi available hai.
   const [home, setHome] = useState({ item: null, error: "" });
   useEffect(() => { api("/public/pages/home").then(({ item }) => setHome({ item, error: "" })).catch((error) => setHome({ item: null, error: error.message })); }, []);
   useSeo(home.item?.metadata?.title || "Technology that moves ideas forward", home.item?.metadata?.description || home.item?.summary || "Modern web, mobile, AI, cloud and cybersecurity technology for ambitious teams.");
@@ -187,6 +199,7 @@ export function HomePage() {
 }
 
 export function AboutPage() {
+  // About copy, team aur testimonials laata hai; missing profile copy ke liye built-in content use hota hai.
   const [page, setPage] = useState({ item: null, error: "" });
   useSeo(page.item?.metadata?.title || "About InnoVixus", page.item?.metadata?.description || "Meet InnoVixus: a digital product and technology partner bringing design, engineering and practical AI together.");
   useEffect(() => { api("/public/pages/about").then((result) => setPage({ item: result.item, error: "" })).catch((error) => setPage({ item: null, error: error.message })); }, []);
@@ -224,11 +237,13 @@ export function AboutPage() {
   </>;
 }
 export function ServicesPage() {
+  // Services overview catalog aur delivery process ko showcase karta hai.
   useSeo("Services | InnoVixus", "Explore InnoVixus web, mobile, software, AI, design, security and commerce services.");
   return <><section className="hero-section hero-home services-hero"><div className="services-hero-shape services-hero-shape-one" /><div className="services-hero-shape services-hero-shape-two" /><div className="services-hero-lattice" /><div className="hero-copy hero-home-copy"><span className="hero-kicker"><i className="status-dot" /> InnoVixus services</span><h1>Digital services that <span>move your business forward.</span></h1><p>From a first website to connected software and intelligent automation, we bring the right design and technology together for the next step in your business.</p><div className="hero-actions"><a className="button" href="#service-list">Explore our services <ArrowDown size={17} /></a><Link className="button button-quiet" to="/contact">Talk to our team <ArrowUpRight size={16} /></Link></div></div></section><section className="services-overview-section" id="service-list"><div className="container"><SectionHeading eyebrow="What we build" title="The right capability for the work ahead." copy="Choose a service to see what it includes, how we approach it and the outcomes it can support." /><ServiceShowcase items={serviceCatalog} /></div></section><section className="process-section services-process"><div className="container"><SectionHeading eyebrow="How we deliver" title="Clear thinking from first idea to launch." copy="Every engagement follows a practical process that keeps decisions visible and progress moving." /><ProcessList /></div></section><CTA title="Ready to shape your next digital product?" copy="Tell us what you want to build and we will help find a clear, practical way forward." action="Request a quote" to="/quote" /></>;
 }
 
 function ProcessList() {
+  // Delivery ke stages ko numbered reusable steps mein dikhata hai.
   return <div className="process-grid">{[
     ["01", "Discovery", "Goals, users and constraints."], ["02", "Planning", "A clear scope and delivery path."],
     ["03", "Design", "Flows and interfaces shaped with care."], ["04", "Development", "Tested, maintainable implementation."],
@@ -238,6 +253,7 @@ function ProcessList() {
 }
 
 export function ServiceDetailPage() {
+  // URL slug se service dhoondhta hai; API item na mile to local catalog fallback try hota hai.
   const { slug } = useParams();
   const state = usePublic("services");
   const defaultItem = serviceCatalog.find((entry) => entry.slug === slug);
@@ -248,6 +264,7 @@ export function ServiceDetailPage() {
   return <><section className="service-detail-hero"><div className="container"><Link className="back-link" to="/services"><ArrowLeft size={15} /> All services</Link><span className="eyebrow">{item.category || "Digital service"}</span><div className="service-detail-hero-grid"><div><h1>{item.title}</h1><p>{item.summary || item.description}</p><Link className="button" to="/quote">Discuss this service <ArrowUpRight size={16} /></Link></div><div className="service-detail-art" aria-hidden="true"><Icon size={68} strokeWidth={1.25} /><i /><b /></div></div></div></section><section className="detail-layout container service-detail-layout"><article className="detail-main"><span className="eyebrow">About this service</span><h2>Built around the way your business works.</h2><p>{item.description}</p>{item.body && <TextContent text={item.body} />}{item.faqs?.length > 0 && <FaqList items={item.faqs} />}</article><aside className="detail-aside service-detail-includes"><span className="eyebrow">What is included</span><h3>Focused deliverables, shaped together.</h3><ul>{(item.includes || ["Discovery and practical planning", "Design and technical delivery", "Testing, launch and handover support"]).map((entry) => <li key={entry}><Check size={16} /> {entry}</li>)}</ul></aside></section><section className="service-outcome-section"><div className="container"><span className="eyebrow">The outcome</span><h2>{item.outcomes || "A considered digital solution with a clear purpose and room to grow."}</h2></div></section><CTA title={`Let’s talk about ${item.title.toLowerCase()}.`} action="Start a conversation" /></>;
 }
 
+// Technology categories ko capability-card icons se map karta hai.
 const capabilityIcons = {
   "web development": Code2,
   "mobile development": Smartphone,
@@ -258,6 +275,7 @@ const capabilityIcons = {
 };
 
 function TechnologyCards({ items }) {
+  // Technology capability cards ko continuous visual track ke liye duplicate set ke saath render karta hai.
   const renderCard = (item, index, duplicate = false) => {
     const Icon = capabilityIcons[item.category?.toLowerCase()] || Layers3;
     return <div className="capability-card-wrap" key={`${item._id}-${duplicate ? "copy" : "main"}`} aria-hidden={duplicate || undefined}>
@@ -278,6 +296,7 @@ function TechnologyCards({ items }) {
 }
 
 export function TechnologiesPage() {
+  // Capabilities ka overview dikhata hai aur published API technologies ko fallback stack ke saath mix karta hai.
   useSeo("Technologies", "Modern web, mobile, AI, cloud, cybersecurity and DevOps technologies for secure digital products.");
   const state = usePublic("technologies");
   const capabilities = [
@@ -290,6 +309,7 @@ export function TechnologiesPage() {
     { title: "UI/UX & Design", category: "Experience", icon: Palette, copy: "Research-led interfaces, prototypes and design systems that make digital products clear and consistent.", tools: "Figma · Design systems · Prototyping · Accessibility" },
     { title: "Data & Storage", category: "Data", icon: Layers3, copy: "Flexible and reliable data models, reporting systems and integrations shaped around product requirements.", tools: "MongoDB · PostgreSQL · Redis · Data APIs" }
   ];
+  // Public stack mein sirf approved/recognized technology names include karte hain.
   const publishedTechnologyNames = new Set([
     "JavaScript", "TypeScript", "Python", "React", "Next.js", "React Native", "Flutter",
     "Node.js", "Express", "GraphQL", "MongoDB", "PostgreSQL", "Redis", "AWS", "Azure",
@@ -357,6 +377,7 @@ export function TechnologiesPage() {
 }
 
 export function PortfolioPage() {
+  // Filter state URL query mein rakhta hai, aur wahi filters API request mein bhejta hai.
   useSeo("Portfolio", "Selected product and technology case studies.");
   const [filters, setFilters] = useSearchParams();
   const category = filters.get("category") || "";
@@ -372,6 +393,7 @@ export function PortfolioPage() {
 }
 
 export function ProjectDetailPage() {
+  // Published projects mein URL slug wala case study dhoondhkar uski detail render karta hai.
   const { slug } = useParams();
   const state = usePublic("projects");
   const item = state.items.find((entry) => entry.slug === slug);
@@ -382,12 +404,14 @@ export function ProjectDetailPage() {
 }
 
 export function IndustriesPage() {
+  // Published industries ki listing ke saath shared delivery process dikhata hai.
   useSeo("Industries", "Industries and delivery process.");
   const state = usePublic("industries");
   return <><PageIntro eyebrow="Industries" title="Technology that respects the context." lead="Every industry brings its own workflows, expectations and responsibilities. Start with the problem and the people closest to it." /><section className="section-block container"><PageState state={state} noun="industries" />{!state.loading && !state.error && <div className="industry-grid">{state.items.map((item, index) => <Reveal className="industry-card" key={item._id}><span>0{index + 1}</span><Globe2 size={20} /><h3>{item.title}</h3><p>{item.summary || item.description}</p></Reveal>)}</div>}</section><section className="process-section"><div className="container"><SectionHeading eyebrow="Delivery approach" title="From discovery to ongoing support." /><ProcessList /></div></section><CTA /></>;
 }
 
 export function InsightsPage() {
+  // API se articles load karke title, summary, category aur tags par client-side search karta hai.
   const [search, setSearch] = useState("");
   const state = usePublic("blogs");
   useSeo("Insights", "Articles, ideas and updates from InnoVixus.");
@@ -396,6 +420,7 @@ export function InsightsPage() {
 }
 
 export function ArticleDetailPage() {
+  // Slug se article select karta hai; loading/error aur missing article ke states bhi handle hote hain.
   const { slug } = useParams();
   const state = usePublic("blogs");
   const item = state.items.find((entry) => entry.slug === slug);
@@ -406,6 +431,7 @@ export function ArticleDetailPage() {
 }
 
 export function CareersPage() {
+  // Open jobs load karta hai aur resume samet multipart application backend ko submit karta hai.
   useSeo("Careers", "Explore open roles and opportunities.");
   const state = usePublic("jobs");
   const [activeJob, setActiveJob] = useState("");
@@ -440,10 +466,12 @@ export function CareersPage() {
 }
 
 function BriefcaseBusinessIcon() {
+  // Empty careers state ke icon slot ke liye lightweight arrow mark.
   return <span aria-hidden="true">↗</span>;
 }
 
 export function ContactPage() {
+  // Contact details, inquiry form aur request submit hone ke baad ka process dikhata hai.
   useSeo("Contact InnoVixus", "Discuss a website, mobile app, custom software, AI, design or cybersecurity project with InnoVixus.");
   return <>
     <section className="contact-hero">
@@ -518,31 +546,37 @@ export function ContactPage() {
 }
 
 export function QuotePage() {
+  // Quote-specific budget/timeline fields ke saath shared inquiry form reuse karta hai.
   useSeo("Request a quote", "Share a project brief and request a tailored quote.");
   return <><PageIntro eyebrow="Request a quote" title="Give your idea a little shape." lead="A few details help us understand your scope, timing and budget. We’ll follow up to discuss the brief—nothing here is a binding estimate." /><section className="quote-layout container"><div className="quote-aside"><div className="quote-icon"><MoveUpRight size={21} /></div><h2>What happens next?</h2><ul><li><Check size={16} /> We review your goals and constraints.</li><li><Check size={16} /> We follow up if we need more context.</li><li><Check size={16} /> We discuss a practical approach together.</li></ul><p>Only share information you’re comfortable sending through a website form.</p></div><InquiryForm kind="quote" /></section></>;
 }
 
 export function FAQPage() {
+  // FAQ records load karke native expandable disclosure list mein render karta hai.
   useSeo("FAQs", "Answers to common questions about working with us.");
   const state = usePublic("faqs");
   return <><PageIntro eyebrow="FAQs" title="A few useful starting points." lead="Have a question that isn’t covered? Send us a note and we’ll be glad to help." /><section className="faq-section container"><PageState state={state} noun="FAQs" />{!state.loading && !state.error && <FaqList items={state.items.map((item) => ({ question: item.title, answer: item.summary || item.description }))} />}</section><CTA title="Still have questions?" action="Contact our team" /></>;
 }
 
 function FaqList({ items }) {
+  // Native details/summary browser accessibility aur keyboard behavior deta hai.
   return <div className="faq-list">{items.map((item, index) => <details className="faq-item" key={`${item.question}-${index}`}><summary>{item.question}<ChevronDown size={18} /></summary><p>{item.answer}</p></details>)}</div>;
 }
 
 function TextContent({ text }) {
+  // Admin-entered plain text ko blank lines ke basis par safe paragraphs mein todta hai.
   return <div className="text-content">{text.split(/\n{2,}/).filter(Boolean).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>;
 }
 
 export function LegalPage({ type = "privacy" }) {
+  // Privacy, terms aur cookies ke liye shared informational template; production legal copy se replace honi chahiye.
   const titles = { privacy: "Privacy notice", terms: "Terms & conditions", cookies: "Cookie policy" };
   useSeo(titles[type]);
   return <><PageIntro eyebrow="Legal" title={titles[type]} lead="This starter text is informational only and is not legal advice. Replace it with a policy reviewed for your organization and jurisdictions before launch." /><article className="legal-content container"><h2>About this notice</h2><p>This website is a working corporate-site template. The organization operating it should identify itself, provide a verified business contact and explain its data practices here.</p><h2>Information submitted through forms</h2><p>Contact and quote details are used to respond to requests. Job application details and uploaded resumes are accessible only to authorized hiring administrators. Newsletter subscriptions are recorded with consent. Set appropriate retention periods and honor applicable data access and deletion requests.</p><h2>Cookies and analytics</h2><p>The starter application uses a secure, HTTP-only session cookie for signed-in administrators. No third-party analytics or advertising trackers are configured by default. Update this section if you add optional integrations.</p><h2>Contact</h2><p>Provide a verified privacy contact and the process for making a request before publishing this policy.</p></article></>;
 }
 
 export function NotFoundPage() {
+  // Unknown public URL ke liye 404 page aur homepage par wapas jaane ka link.
   useSeo("Page not found");
   return <section className="not-found container"><span className="eyebrow">404 · Page not found</span><h1>This path doesn’t lead anywhere.</h1><p>The page may have moved or the link may be incorrect.</p><Link className="button" to="/">Back to home <ArrowRight size={16} /></Link></section>;
 }

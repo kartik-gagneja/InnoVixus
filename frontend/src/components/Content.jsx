@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Reveal } from "./SiteLayout.jsx";
 
 export function StateMessage({ loading, error, empty, onRetry }) {
+  // API data aane tak, fail hone par, ya list khaali hone par reusable feedback.
   if (loading) return <div className="state-message" role="status"><span className="spinner" /> Loading content…</div>;
   if (error) return <div className="state-message state-error" role="alert">{error}{onRetry && <button className="text-link" onClick={onRetry}>Try again</button>}</div>;
   if (empty) return <div className="state-message">Nothing published here yet. Please check back soon.</div>;
@@ -11,6 +12,7 @@ export function StateMessage({ loading, error, empty, onRetry }) {
 
 const icons = [Code2, Palette, Layers3, BriefcaseBusiness];
 export function ServiceCards({ items = [] }) {
+  // Service na ho to friendly fallback; warna har service ko detail URL se link karta hai.
   if (!items.length) return <div className="quiet-panel service-empty">
     <span className="icon-tile"><BriefcaseBusiness size={19} /></span>
     <h3>Service information is being updated.</h3>
@@ -27,6 +29,7 @@ export function ServiceCards({ items = [] }) {
 }
 
 export function ProjectCards({ items = [] }) {
+  // Project cover na ho to CSS artwork fallback dikhata hai.
   return <div className="card-grid project-grid">{items.map((item, index) => <Reveal key={item._id} className="project-card-wrap">
     <Link className={`project-card project-tone-${index % 4}`} to={`/portfolio/${item.slug}`}>
       <div className="project-visual">{item.image || item.coverImage ? <img src={item.image || item.coverImage} alt="" loading="lazy" /> : <div className="project-art"><span>{String(index + 1).padStart(2, "0")}</span><div className="art-orbit" /><div className="art-window"><i /><i /><i /></div></div>}<span className="project-open"><ArrowUpRight size={18} /></span></div>
@@ -36,6 +39,7 @@ export function ProjectCards({ items = [] }) {
 }
 
 export function ArticleCards({ items = [] }) {
+  // Article summaries ko reusable clickable cards mein dikhata hai.
   return <div className="card-grid article-grid">{items.map((item) => <Reveal key={item._id}><Link className="article-card" to={`/insights/${item.slug}`}>
     <span className="article-category">{item.category || "Insights"} <ArrowUpRight size={15} /></span><h3>{item.title}</h3><p>{item.summary || item.description}</p><span className="article-read">Read article <ArrowRight size={15} /></span>
   </Link></Reveal>)}</div>;
