@@ -751,7 +751,8 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
 .contact-hero-inner { position: relative; z-index: 2; display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 35px; padding-top: 58px; padding-bottom: 58px; }
 .contact-hero-copy h1 { max-width: 700px; margin: 14px 0 14px; font-size: clamp(2.8rem,4.8vw,4.4rem); line-height: 1.02; letter-spacing: -.055em; }
 .contact-hero-panel { display: grid; justify-self: end; place-items: center; }
-.contact-hero-phone { display: grid; width: 82px; height: 82px; place-items: center; border: 1px solid rgba(126,225,227,.38); border-radius: 24px; color: #85e5e3; background: linear-gradient(145deg, rgba(40,91,122,.88), rgba(13,27,47,.96)); box-shadow: 0 20px 45px rgba(0,0,0,.26), 0 0 38px rgba(82,195,204,.12); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.contact-hero-phone { display: grid; width: 64px; height: 64px; place-items: center; border: 1px solid rgba(126,225,227,.38); border-radius: 18px; color: #85e5e3; background: linear-gradient(145deg, rgba(40,91,122,.88), rgba(13,27,47,.96)); box-shadow: 0 14px 34px rgba(0,0,0,.22), 0 0 30px rgba(82,195,204,.1); transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease; }
+.contact-hero-phone svg { width: 24px; height: 24px; }
 .contact-hero-phone:hover { transform: translateY(-4px); border-color: rgba(126,225,227,.7); box-shadow: 0 24px 50px rgba(0,0,0,.28), 0 0 46px rgba(82,195,204,.18); }
 .contact-hero-copy h1 span { display: block; color: transparent; background: var(--accent-gradient); background-clip: text; -webkit-background-clip: text; }
 .contact-hero-copy > p { max-width: 650px; margin: 0 0 25px; color: #adbcd0; font-size: 1rem; line-height: 1.75; }
@@ -899,6 +900,11 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
 .admin-login-card label, .profile-form label { display: grid; gap: 7px; color: #c7d4e4; font-size: .77rem; font-weight: 600; }
 .admin-login-card input, .profile-form input, .profile-form select { min-height: 45px; padding: 10px 12px; border: 1px solid rgba(142,164,193,.2); border-radius: 7px; outline: none; color: #e8eff8; background: rgba(7,13,23,.72); }
 .admin-login-card input:focus, .profile-form input:focus { border-color: rgba(102,228,230,.55); }
+.password-field { position: relative; display: block; width: 100%; }
+.password-field input { width: 100%; padding-right: 46px !important; }
+.password-toggle { position: absolute; top: 50%; right: 8px; display: grid; width: 34px; height: 34px; padding: 0; place-items: center; border: 0; border-radius: 6px; color: #7e8da1; background: transparent; cursor: pointer; transform: translateY(-50%); transition: color .2s ease, background .2s ease; }
+.password-toggle:hover { color: #188493; background: rgba(24,132,147,.08); }
+.profile-form .password-field { width: 100%; }
 .admin-login-button { width: 100%; margin-top: 2px; }
 .admin-login-card .back-link { display: flex; justify-content: center; align-items: center; gap: 6px; color: #9aa9bd; font-size: .77rem; }
 .login-security { display: flex; align-items: center; gap: 7px; margin: 21px 0 0; color: #78889f; font-size: .72rem; }
@@ -1084,6 +1090,7 @@ main#main { min-height: 55vh; animation: page-enter .4s ease both; }
   .contact-hero-inner { grid-template-columns:1fr;padding-top:62px;padding-bottom:58px; }
   .contact-hero-copy h1 { font-size:clamp(2.75rem,12vw,4.2rem); }
   .contact-hero-panel { justify-self: center; }
+  .contact-hero-phone { width:58px;height:58px;border-radius:16px; }
   .contact-hero-orbit { width:230px;justify-self:center;opacity:.78; }
   .contact-content-section { padding:64px 0 70px; }
   .contact-layout { grid-template-columns:1fr;gap:34px; }

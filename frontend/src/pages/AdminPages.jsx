@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Navigate, Outlet, useNavigate, useOutletContext, useParams } from "react-router-dom";
-import { ArrowDownToLine, ArrowLeft, ArrowUpRight, Boxes, BriefcaseBusiness, ChevronRight, CircleUserRound, FileText, FolderKanban, LayoutDashboard, LogOut, Menu, MessageSquareText, Plus, Search, Settings, Shield, Trash2, Users, X } from "lucide-react";
+import { ArrowDownToLine, ArrowLeft, ArrowUpRight, Boxes, BriefcaseBusiness, ChevronRight, CircleUserRound, Eye, EyeOff, FileText, FolderKanban, LayoutDashboard, LogOut, Menu, MessageSquareText, Plus, Search, Settings, Shield, Trash2, Users, X } from "lucide-react";
 import { api } from "../api.js";
 import { StateMessage } from "../components/Content.jsx";
 import { BrandMark } from "../components/BrandMark.jsx";
@@ -55,6 +55,11 @@ function parseField(value, kind) {
   return value;
 }
 
+function PasswordField({ label, name, value, onChange, autoComplete, required = true, minLength, children }) {
+  const [visible, setVisible] = useState(false);
+  return <label>{label}{children}<span className="password-field"><input name={name} type={visible ? "text" : "password"} autoComplete={autoComplete} required={required} minLength={minLength} maxLength={200} value={value} onChange={onChange} /><button className="password-toggle" type="button" onClick={() => setVisible((current) => !current)} aria-label={visible ? "Hide password" : "Show password"} aria-pressed={visible}>{visible ? <EyeOff size={17} /> : <Eye size={17} />}</button></span></label>;
+}
+
 export function AdminLoginPage() {
   // Login se pehle existing session check karta hai; warna credentials backend ko bhejta hai.
   const navigate = useNavigate();
@@ -82,7 +87,7 @@ export function AdminLoginPage() {
     <form className="admin-login-card" onSubmit={submit}>
       <span className="eyebrow">Admin workspace</span><h1>Welcome back.</h1><p>Sign in to manage your website content.</p>
       <label>Email address<input type="email" autoComplete="username" required maxLength={254} value={form.email} onChange={(event) => setForm({ ...form, email: event.target.value })} /></label>
-      <label>Password<input type="password" autoComplete="current-password" required value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} /></label>
+      <PasswordField label="Password" name="password" autoComplete="current-password" value={form.password} onChange={(event) => setForm({ ...form, password: event.target.value })} />
       {state.error && <p className="form-message form-error" role="alert">{state.error}</p>}
       <button className="button admin-login-button" disabled={state.loading}>{state.loading ? "Signing in…" : "Sign in"} <ArrowUpRight size={16} /></button>
       <Link className="back-link" to="/"><ArrowLeft size={15} /> Return to website</Link>
@@ -452,8 +457,8 @@ export function ProfilePage() {
   }
   return <><div className="admin-page-heading"><div><span className="eyebrow">Account</span><h1>Profile & access</h1><p>Update your details, change your password or provision a role-based account.</p></div></div>{state.error && <p className="form-message form-error" role="alert">{state.error}</p>}{state.message && <p className="admin-notice" role="status">{state.message}</p>}
     <div className="profile-grid"><form className="form-card profile-form" onSubmit={saveProfile}><h2>Your profile</h2><label>Name<input required maxLength={120} value={profile.name} onChange={(event) => setProfile({ name: event.target.value })} /></label><label>Email<input value={admin.email} disabled /></label><p className="form-note">Current access role: <strong>{admin.role}</strong></p><button className="button button-small">Save profile</button></form>
-      <form className="form-card profile-form" onSubmit={updatePassword}><h2>Change password</h2><label>Current password<input type="password" autoComplete="current-password" required value={password.currentPassword} onChange={(event) => setPassword({ ...password, currentPassword: event.target.value })} /></label><label>New password <span className="optional">(12 characters minimum)</span><input type="password" autoComplete="new-password" minLength={12} required value={password.newPassword} onChange={(event) => setPassword({ ...password, newPassword: event.target.value })} /></label><button className="button button-small">Update password</button></form>
-      {admin.role === "admin" && <form className="form-card profile-form create-admin-form" onSubmit={createAccount}><span className="eyebrow">Administrator only</span><h2>Invite a team member</h2><label>Name<input required maxLength={120} value={account.name} onChange={(event) => setAccount({ ...account, name: event.target.value })} /></label><label>Email<input type="email" required maxLength={254} value={account.email} onChange={(event) => setAccount({ ...account, email: event.target.value })} /></label><label>Temporary password <span className="optional">(12 characters minimum)</span><input type="password" required minLength={12} autoComplete="new-password" value={account.password} onChange={(event) => setAccount({ ...account, password: event.target.value })} /></label><label>Role<select value={account.role} onChange={(event) => setAccount({ ...account, role: event.target.value })}>{roles.map((role) => <option key={role}>{role}</option>)}</select></label><p className="form-note">Share the temporary password securely and ask the recipient to change it after signing in.</p><button className="button button-small">Create account</button></form>}
+      <form className="form-card profile-form" onSubmit={updatePassword}><h2>Change password</h2><PasswordField label="Current password" name="currentPassword" autoComplete="current-password" value={password.currentPassword} onChange={(event) => setPassword({ ...password, currentPassword: event.target.value })} /><PasswordField label="New password" name="newPassword" autoComplete="new-password" minLength={12} value={password.newPassword} onChange={(event) => setPassword({ ...password, newPassword: event.target.value })}><span className="optional">(12 characters minimum)</span></PasswordField><button className="button button-small">Update password</button></form>
+      {admin.role === "admin" && <form className="form-card profile-form create-admin-form" onSubmit={createAccount}><span className="eyebrow">Administrator only</span><h2>Invite a team member</h2><label>Name<input required maxLength={120} value={account.name} onChange={(event) => setAccount({ ...account, name: event.target.value })} /></label><label>Email<input type="email" required maxLength={254} value={account.email} onChange={(event) => setAccount({ ...account, email: event.target.value })} /></label><PasswordField label="Temporary password" name="password" autoComplete="new-password" minLength={12} value={account.password} onChange={(event) => setAccount({ ...account, password: event.target.value })}><span className="optional">(12 characters minimum)</span></PasswordField><label>Role<select value={account.role} onChange={(event) => setAccount({ ...account, role: event.target.value })}>{roles.map((role) => <option key={role}>{role}</option>)}</select></label><p className="form-note">Share the temporary password securely and ask the recipient to change it after signing in.</p><button className="button button-small">Create account</button></form>}
     </div></>;
 }
 
