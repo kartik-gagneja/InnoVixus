@@ -318,14 +318,7 @@ export function TechnologiesPage() {
     { title: "UI/UX & Design", category: "Experience", icon: Palette, copy: "Research-led interfaces, prototypes and design systems that make digital products clear and consistent.", tools: "Figma · Design systems · Prototyping · Accessibility" },
     { title: "Data & Storage", category: "Data", icon: Layers3, copy: "Flexible and reliable data models, reporting systems and integrations shaped around product requirements.", tools: "MongoDB · PostgreSQL · Redis · Data APIs" }
   ];
-  // Public stack mein sirf approved/recognized technology names include karte hain.
-  const publishedTechnologyNames = new Set([
-    "JavaScript", "TypeScript", "Python", "React", "Next.js", "React Native", "Flutter",
-    "Node.js", "Express", "GraphQL", "MongoDB", "PostgreSQL", "Redis", "AWS", "Azure",
-    "Docker", "Kubernetes", "GitHub Actions", "Figma", "OpenAI"
-  ]);
-  const publishedStack = state.items.filter((item) => publishedTechnologyNames.has(item.title));
-  const stack = publishedStack.length ? publishedStack : [
+  const stack = state.items.length ? state.items : [
     { _id: "t1", title: "React", category: "Frontend", summary: "Reusable interfaces for fast and interactive digital experiences." },
     { _id: "t2", title: "Next.js", category: "Frontend", summary: "Production-ready web applications with strong performance foundations." },
     { _id: "t3", title: "Node.js", category: "Backend", summary: "Scalable APIs and connected application services." },

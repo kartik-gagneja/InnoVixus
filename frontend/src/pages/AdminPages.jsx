@@ -194,14 +194,15 @@ export function ContentManager() {
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
   const [pageCount, setPageCount] = useState(1);
-  const [state, setState] = useState({ loading: true, error: "", message: "" });
+  const [state, setState] = useState({ loading: true, error: "" });
+  const [notice, setNotice] = useState("");
   const [editing, setEditing] = useState(null);
   const [reload, setReload] = useState(0);
   const [uploadingImage, setUploadingImage] = useState(false);
   const fields = useMemo(() => [...(contentFields[resource] || contentFields.pages), ["metaTitle", "SEO title"], ["metaDescription", "SEO description", "textarea"]], [resource]);
   const load = useCallback(async () => {
     // Search/status/page ko query params bana kar current resource ki list reload karta hai.
-    setState({ loading: true, error: "", message: "" });
+    setState({ loading: true, error: "" });
     try {
       const params = new URLSearchParams();
       if (query.trim()) params.set("search", query.trim());
@@ -210,9 +211,9 @@ export function ContentManager() {
       const result = await api(`/admin/content/${resource}?${params}`);
       setItems(result.items);
       setPageCount(result.pages || 1);
-      setState({ loading: false, error: "", message: "" });
+      setState({ loading: false, error: "" });
     } catch (error) {
-      setState({ loading: false, error: error.message, message: "" });
+      setState({ loading: false, error: error.message });
     }
   }, [resource, query, statusFilter, page]);
   useEffect(() => { load(); }, [load, reload]);
@@ -222,10 +223,10 @@ export function ContentManager() {
     if (!window.confirm(`Delete “${item.title}”? This cannot be undone.`)) return;
     try {
       await api(`/admin/content/${resource}/${item._id}`, { method: "DELETE" });
-      setState({ loading: false, error: "", message: "Content deleted." });
+      setNotice("Content deleted.");
       setReload((n) => n + 1);
     } catch (error) {
-      setState({ loading: false, error: error.message, message: "" });
+      setState({ loading: false, error: error.message });
     }
   }
   async function uploadImage(event, key) {
@@ -235,15 +236,16 @@ export function ContentManager() {
     const file = fileInput.files?.[0];
     if (!file) return;
     setUploadingImage(true);
-    setState({ loading: false, error: "", message: "" });
+    setNotice("");
+    setState({ loading: false, error: "" });
     const body = new FormData();
     body.append("file", file);
     try {
       const result = await api("/admin/uploads", { method: "POST", body });
       targetForm.elements.namedItem(key).value = result.url;
-      setState({ loading: false, error: "", message: "Image uploaded. Save the item to publish its URL." });
+      setNotice("Image uploaded. Save the item to publish its URL.");
     } catch (error) {
-      setState({ loading: false, error: error.message, message: "" });
+      setState({ loading: false, error: error.message });
     } finally {
       setUploadingImage(false);
       fileInput.value = "";
@@ -273,25 +275,28 @@ export function ContentManager() {
     if (sort) payload.sortOrder = sort.value === "" ? 0 : Number(sort.value);
     try {
       const path = editing?._id ? `/admin/content/${resource}/${editing._id}` : `/admin/content/${resource}`;
-      await api(path, { method: editing?._id ? "PATCH" : "POST", body: JSON.stringify(payload) });
+      const { item } = await api(path, { method: editing?._id ? "PATCH" : "POST", body: JSON.stringify(payload) });
       setEditing(null);
-      setState({ loading: false, error: "", message: editing?._id ? "Changes saved." : "Content created." });
+      const savedMessage = editing?._id ? "Changes saved." : "Content created.";
+      setNotice(item.status === "draft"
+        ? `${savedMessage} This item is a draft and will not appear publicly until published.`
+        : `${savedMessage} Status: ${item.status}.`);
       setReload((n) => n + 1);
     } catch (error) {
-      setState({ loading: false, error: error.message, message: "" });
+      setState({ loading: false, error: error.message });
     }
   }
   return <>
-    <div className="admin-page-heading"><div><span className="eyebrow">Website content</span><h1>{label}</h1><p>Create, update and publish the content shown on your website.</p></div><button className="button button-small" onClick={() => setEditing({})}><Plus size={16} /> New {label.replace(/s$/, "")}</button></div>
+    <div className="admin-page-heading"><div><span className="eyebrow">Website content</span><h1>{label}</h1><p>Create, update and publish the content shown on your website.</p></div><button className="button button-small" onClick={() => { setNotice(""); setEditing({}); }}><Plus size={16} /> New {label.replace(/s$/, "")}</button></div>
     <div className="manager-toolbar"><label className="search-field"><Search size={16} /><span className="sr-only">Search {label}</span><input type="search" placeholder={`Search ${label.toLowerCase()}…`} value={query} onChange={(event) => { setQuery(event.target.value); setPage(1); }} /></label><label className="filter-select"><span className="sr-only">Filter by status</span><select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1); }}><option value="">All statuses</option>{contentStatusOptions.map((status) => <option key={status}>{status}</option>)}</select></label></div>
-    {state.message && <p className="admin-notice" role="status">{state.message}</p>}
-    {state.error ? <StateMessage error={state.error} onRetry={() => setReload((n) => n + 1)} /> : state.loading ? <StateMessage loading /> : items.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{items.map((item) => <tr key={item._id}><td><strong>{item.title}</strong><small>/{resource === "blogs" ? "insights" : resource}/{item.slug}</small></td><td>{item.category || item.industry || item.role || "—"}</td><td><span className={`status-pill status-${item.status}`}>{item.status}</span></td><td>{new Date(item.updatedAt).toLocaleDateString()}</td><td className="table-actions"><button title={`Edit ${item.title}`} onClick={() => setEditing(item)}>Edit</button><button className="danger-link" title={`Delete ${item.title}`} onClick={() => deleteItem(item)}><Trash2 size={15} /><span className="sr-only">Delete</span></button></td></tr>)}</tbody></table></div> : <div className="admin-empty"><FolderKanban size={25} /><h2>No {label.toLowerCase()} yet</h2><p>Create content, save it as a draft and publish when it’s approved.</p><button className="button button-small" onClick={() => setEditing({})}><Plus size={15} /> Create first item</button></div>}
+    {!editing && notice && <p className="admin-notice" role="status">{notice}</p>}
+    {state.error ? <StateMessage error={state.error} onRetry={() => setReload((n) => n + 1)} /> : state.loading ? <StateMessage loading /> : items.length ? <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Updated</th><th><span className="sr-only">Actions</span></th></tr></thead><tbody>{items.map((item) => <tr key={item._id}><td><strong>{item.title}</strong><small>/{resource === "blogs" ? "insights" : resource}/{item.slug}</small></td><td>{item.category || item.industry || item.role || "—"}</td><td><span className={`status-pill status-${item.status}`}>{item.status}</span></td><td>{new Date(item.updatedAt).toLocaleDateString()}</td><td className="table-actions"><button title={`Edit ${item.title}`} onClick={() => { setNotice(""); setEditing(item); }}>Edit</button><button className="danger-link" title={`Delete ${item.title}`} onClick={() => deleteItem(item)}><Trash2 size={15} /><span className="sr-only">Delete</span></button></td></tr>)}</tbody></table></div> : <div className="admin-empty"><FolderKanban size={25} /><h2>No {label.toLowerCase()} yet</h2><p>Create content, save it as a draft and publish when it’s approved.</p><button className="button button-small" onClick={() => { setNotice(""); setEditing({}); }}><Plus size={15} /> Create first item</button></div>}
     {items.length > 0 && pageCount > 1 && <div className="pagination"><button disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</button><span>Page {page} of {pageCount}</span><button disabled={page >= pageCount} onClick={() => setPage((current) => current + 1)}>Next</button></div>}
-    {editing !== null && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && setEditing(null)}><section className="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-heading"><header><div><span className="eyebrow">{editing._id ? "Edit item" : "New item"}</span><h2 id="editor-heading">{editing._id ? `Edit ${label.slice(0, -1)}` : `Create ${label.slice(0, -1)}`}</h2></div><button className="icon-button" aria-label="Close editor" onClick={() => setEditing(null)}><X size={20} /></button></header>
-      <form className="editor-form" onSubmit={saveItem}>{state.error && <p className="form-message form-error" role="alert">{state.error}</p>}{state.message && <p className="admin-notice" role="status">{state.message}</p>}<div className="editor-fields">{fields.map(([key, title, kind]) => <label key={key} className={kind === "textarea" || kind === "lines" || kind === "links" || kind === "faqs" ? "field-wide" : ""}>{title}{kind === "textarea" || kind === "lines" || kind === "links" || kind === "faqs" ? <textarea name={key} rows={kind === "links" || kind === "faqs" ? 3 : 4} maxLength={key === "body" ? 50000 : key === "metaDescription" ? 320 : 8000} defaultValue={fieldValue(editing, key, kind)} /> : kind === "checkbox" ? <input type="checkbox" name={key} defaultChecked={fieldValue(editing, key, kind)} /> : <><input name={key} type={kind === "number" ? "number" : kind === "date" ? "date" : "text"} maxLength={key === "slug" ? 200 : 1000} defaultValue={fieldValue(editing, key, kind)} />{(key === "image" || key === "coverImage") && <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label={`Upload ${title.toLowerCase()}`} disabled={uploadingImage} onChange={(event) => uploadImage(event, key)} />}</>}</label>)}
-      <label>Status<select name="status" defaultValue={editing.status || (resource === "jobs" ? "draft" : "draft")}>{contentStatusOptions.map((status) => <option key={status}>{status}</option>)}</select></label>
+    {editing !== null && <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { setNotice(""); setEditing(null); } }}><section className="editor-modal" role="dialog" aria-modal="true" aria-labelledby="editor-heading"><header><div><span className="eyebrow">{editing._id ? "Edit item" : "New item"}</span><h2 id="editor-heading">{editing._id ? `Edit ${label.slice(0, -1)}` : `Create ${label.slice(0, -1)}`}</h2></div><button className="icon-button" aria-label="Close editor" onClick={() => { setNotice(""); setEditing(null); }}><X size={20} /></button></header>
+      <form className="editor-form" onSubmit={saveItem}>{state.error && <p className="form-message form-error" role="alert">{state.error}</p>}{notice && <p className="admin-notice" role="status">{notice}</p>}<div className="editor-fields">{fields.map(([key, title, kind]) => <label key={key} className={kind === "textarea" || kind === "lines" || kind === "links" || kind === "faqs" ? "field-wide" : ""}>{title}{kind === "textarea" || kind === "lines" || kind === "links" || kind === "faqs" ? <textarea name={key} rows={kind === "links" || kind === "faqs" ? 3 : 4} maxLength={key === "body" ? 50000 : key === "metaDescription" ? 320 : 8000} defaultValue={fieldValue(editing, key, kind)} /> : kind === "checkbox" ? <input type="checkbox" name={key} defaultChecked={fieldValue(editing, key, kind)} /> : <><input name={key} type={kind === "number" ? "number" : kind === "date" ? "date" : "text"} maxLength={key === "slug" ? 200 : 1000} defaultValue={fieldValue(editing, key, kind)} />{(key === "image" || key === "coverImage") && <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" aria-label={`Upload ${title.toLowerCase()}`} disabled={uploadingImage} onChange={(event) => uploadImage(event, key)} />}</>}</label>)}
+      <label>Status<select name="status" defaultValue={editing.status || "draft"}>{contentStatusOptions.map((status) => <option key={status}>{status}</option>)}</select></label>
       {resource !== "jobs" && <label>Featured<input type="checkbox" name="featured" defaultChecked={Boolean(editing.featured)} /></label>}
-      </div><p className="form-note">Drafts are private. Publishing makes this item visible on the public website. Uploaded images are limited to JPG, PNG, WEBP or AVIF (8 MB max).</p><div className="modal-actions"><button type="button" className="button button-quiet" onClick={() => setEditing(null)}>Cancel</button><button className="button" disabled={uploadingImage}>Save changes</button></div></form>
+      </div><p className="form-note">New items default to Draft and stay private. Set Status to Published to show this content on the public website. Uploaded images are limited to JPG, PNG, WEBP or AVIF (8 MB max).</p><div className="modal-actions"><button type="button" className="button button-quiet" onClick={() => { setNotice(""); setEditing(null); }}>Cancel</button><button className="button" disabled={uploadingImage}>Save changes</button></div></form>
     </section></div>}
   </>;
 }
