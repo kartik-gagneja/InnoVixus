@@ -484,21 +484,15 @@ export function ContactPage() {
       <div className="contact-hero-glow" aria-hidden="true" />
       <div className="container contact-hero-inner">
         <Reveal className="contact-hero-copy">
-          <span className="hero-kicker"><i className="status-dot" /> Start your digital project</span>
-          <h1>Let’s turn your idea into <span>something real.</span></h1>
-          <p>Whether you need a new website, mobile app, custom software or a smarter digital workflow, share the challenge and our team will help you find a practical next step.</p>
-          <div className="contact-trust-row">
-            <span><Check size={14} /> Practical discovery</span>
-            <span><Check size={14} /> Clear project scope</span>
-            <span><Check size={14} /> Direct collaboration</span>
-          </div>
+          <span className="eyebrow">Contact InnoVixus</span>
+          <h1>Let’s discuss your project.</h1>
+          <p>Share your goals, ask a question or tell us what you want to build. Our team will review your request and get back to you.</p>
         </Reveal>
-        <div className="contact-hero-orbit" aria-hidden="true">
-          <span className="contact-orbit-ring contact-orbit-ring-one" />
-          <span className="contact-orbit-ring contact-orbit-ring-two" />
-          <div className="contact-orbit-core"><MessageCircle size={28} /></div>
-          {[Mail, Phone, Globe2, Clock3].map((Icon, index) => <span className={`contact-orbit-node contact-orbit-node-${index + 1}`} key={index}><Icon size={17} /></span>)}
-        </div>
+        <Reveal className="contact-hero-panel">
+          <span><Check size={15} /> Practical discovery</span>
+          <span><Check size={15} /> Clear project scope</span>
+          <span><Check size={15} /> Direct collaboration</span>
+        </Reveal>
       </div>
     </section>
     <section className="contact-content-section">

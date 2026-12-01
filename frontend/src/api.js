@@ -1,5 +1,8 @@
 // Env variable set ho to deployed backend, warna same-origin /api path use hota hai.
-const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/+$/, "");
+const API_BASE = (
+  import.meta.env.VITE_API_BASE ||
+  "https://innovixus-api.onrender.com"
+).replace(/\/+$/, "");
 
 export function assetUrl(url) {
   return typeof url === "string" && url.startsWith("/media/")

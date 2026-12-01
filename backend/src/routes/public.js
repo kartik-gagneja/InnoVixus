@@ -57,7 +57,19 @@ router.post("/inquiries", async (req, res) => {
   if (req.body.website) return res.status(400).json({ message: "The form could not be submitted." });
   const input = parseInput(inquiryInput, req.body);
   const inquiry = await Inquiry.create(input);
-  const notice = await notifyTeam(`${input.kind === "quote" ? "New quote request" : "New contact inquiry"} from ${input.name}`, `Name: ${input.name}\nEmail: ${input.email}\nService: ${input.service}\n\n${input.message}`);
+  const notice = await notifyTeam(
+    `${input.kind === "quote" ? "New quote request" : "New contact inquiry"} from ${input.name}`,
+    [
+      `Name: ${input.name}`,
+      `Email: ${input.email}`,
+      `Phone: ${input.phone || "Not provided"}`,
+      `Service: ${input.service || "Not sure yet"}`,
+      `Budget: ${input.budget || "Not provided"}`,
+      `Timeline: ${input.timeline || "Not provided"}`,
+      "",
+      input.message
+    ].join("\n")
+  );
   const message = notice.configured && !notice.sent
     ? "Your message was saved, but the notification email could not be sent. Our team can still see your request."
     : "Thanks for reaching out. Your message has been received.";
