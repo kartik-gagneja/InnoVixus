@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
-import { ArrowUpRight, Mail, MapPin, MessageCircle, Menu, PhoneCall, X } from "lucide-react";
+import { ArrowUpRight, Mail, MapPin, Menu, PhoneCall, X } from "lucide-react";
 import { BrandMark } from "./BrandMark.jsx";
 import { contactEmail, contactPhone, formatPhone, gmailComposeUrl } from "../contact.js";
 
@@ -86,13 +86,11 @@ export function SiteLayout() {
           <nav id="main-navigation" className={`main-nav ${menuOpen ? "nav-open" : ""}`} aria-label="Main navigation">
             {links.map(([label, to, groups]) => groups ? <div className="nav-item" key={to} onMouseEnter={() => { window.clearTimeout(hoverTimer.current); setMegaOpen(label); }} onMouseLeave={() => { hoverTimer.current = window.setTimeout(() => setMegaOpen((open) => open === label ? null : open), 180); }}>
               <NavLink to={to} className={({ isActive }) => `nav-link nav-trigger ${isActive || megaOpen === label ? "active" : ""}`} aria-expanded={megaOpen === label} onFocus={() => setMegaOpen(label)}>{label}</NavLink>
-              {megaOpen === label && <div className="mega-menu"><aside className="mega-intro"><span className="eyebrow">Explore</span><h2>{label}<span>.</span></h2><p>{label === "Technologies" ? "Explore the tools and capabilities we use to bring ideas to life." : label === "Services" ? "Thoughtful digital services shaped around your goals." : "Get to know the people and ideas behind InnoVixus."}</p></aside><div className="mega-groups">{groups.map(([heading, ...items]) => <section className="mega-group" key={heading}><span className="eyebrow">{heading}</span>{items.map(([text, href]) => <Link key={text} to={href} onClick={() => setMegaOpen(null)}>{text}<ArrowUpRight size={14} /></Link>)}</section>)}</div></div>}
+              {megaOpen === label && <div className="mega-menu"><aside className="mega-intro"><span className="eyebrow">Explore</span><h2>{label}<span>.</span></h2><p>{label === "Technologies" ? "Explore the tools and capabilities we use to bring ideas to life." : label === "Services" ? "Thoughtful digital services shaped around your goals." : "Get to know the people and ideas behind InnoVixus."}</p></aside><div className={`mega-groups ${groups.length === 1 ? "mega-groups-single" : ""}`}>{groups.map(([heading, ...items]) => <section className="mega-group" key={heading}><span className="eyebrow">{heading}</span>{items.map(([text, href]) => <Link key={text} to={href} onClick={() => setMegaOpen(null)}>{text}<ArrowUpRight size={14} /></Link>)}</section>)}</div></div>}
             </div> : <NavLink key={to} to={to} className={({ isActive }) => isActive ? "nav-link active" : "nav-link"}>{label}</NavLink>)}
           </nav>
-          <div className="header-actions" role="group" aria-label="Contact options">
-            {contactEmail && <a className="header-icon" href={gmailComposeUrl(contactEmail)} target="_blank" rel="noreferrer" aria-label={`Email InnoVixus at ${contactEmail}`} title={`Email ${contactEmail}`}><Mail size={18} /></a>}
-            {contactPhone && <a className="header-icon" href={`tel:+${contactPhone}`} aria-label={`Call InnoVixus at ${formatPhone(contactPhone)}`} title={`Call ${formatPhone(contactPhone)}`}><PhoneCall size={18} /></a>}
-            {contactPhone && <a className="header-icon header-whatsapp" href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp" title="WhatsApp"><MessageCircle size={19} /></a>}
+          <div className="header-actions">
+            <Link className="header-cta" to="/contact">Let&apos;s talk <ArrowUpRight size={16} /></Link>
           </div>
         </div>
       </header>
@@ -104,12 +102,6 @@ export function SiteLayout() {
           <div className="footer-brand">
             <Link className="brand footer-brand-link" to="/"><img className="brand-logo" src="/innovixus-logo.svg" alt="InnoVixus" /><span className="brand-name">inno<span>vixus</span></span></Link>
             <p>Thoughtful technology for ambitious ideas. We build clear, useful digital experiences for businesses ready to move forward.</p>
-            <h3 className="footer-follow-title">Follow Us</h3>
-            <div className="footer-socials" aria-label="InnoVixus social links">
-              {contactEmail && <a href={gmailComposeUrl(contactEmail)} target="_blank" rel="noreferrer" aria-label="Email InnoVixus"><Mail size={17} /></a>}
-              {contactPhone && <a href={`tel:+${contactPhone}`} aria-label="Call InnoVixus"><PhoneCall size={17} /></a>}
-              {contactPhone && <a href={`https://wa.me/${contactPhone}`} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle size={17} /></a>}
-            </div>
           </div>
           <nav className="footer-link-group" aria-label="Web design">
             <h3>Web Design</h3>

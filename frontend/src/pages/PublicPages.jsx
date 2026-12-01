@@ -67,18 +67,30 @@ function AboutTestimonials({ items }) {
   // Testimonials ko teen-teen ke pages mein rotate karta hai; hover/focus par autoplay rukta hai.
   const [activePage, setActivePage] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const pageCount = Math.ceil(items.length / 3);
   useEffect(() => {
-    if (pageCount < 2 || paused) return undefined;
-    const timer = window.setInterval(() => setActivePage((page) => (page + 1) % pageCount), 6800);
+    setActivePage((page) => pageCount ? page % pageCount : 0);
+  }, [pageCount]);
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update = () => setReducedMotion(query.matches);
+    update();
+    query.addEventListener?.("change", update);
+    return () => query.removeEventListener?.("change", update);
+  }, []);
+  useEffect(() => {
+    if (pageCount < 2 || paused || reducedMotion) return undefined;
+    const timer = window.setInterval(() => setActivePage((page) => (page + 1) % pageCount), 8000);
     return () => window.clearInterval(timer);
-  }, [pageCount, paused]);
+  }, [pageCount, paused, reducedMotion]);
   const move = (direction) => setActivePage((page) => (page + direction + pageCount) % pageCount);
   const visibleItems = items.slice(activePage * 3, activePage * 3 + 3);
   return <section className="about-testimonials-section" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}><div className="container">
     <div className="about-testimonials-heading"><div><span className="eyebrow">Voices from our partnerships</span><h2>Our customers <em>say it best.</em></h2><p>Thoughtful work is built together. Here is what our customers have shared.</p></div>
       {pageCount > 1 && <div className="about-testimonial-controls"><button type="button" onClick={() => move(-1)} aria-label="Previous testimonials"><ArrowLeft size={18} /></button><button type="button" onClick={() => move(1)} aria-label="Next testimonials"><ArrowRight size={18} /></button></div>}
     </div>
+    <p className="sr-only" aria-live={paused ? "polite" : "off"}>Showing testimonials {activePage * 3 + 1} to {Math.min((activePage + 1) * 3, items.length)} of {items.length}.</p>
     <div className="about-testimonial-grid" key={activePage}>{visibleItems.map((item, index) => <Reveal className="about-testimonial-reveal" key={item._id}><article className="about-testimonial-card" style={{ "--testimonial-index": index }}><span className="about-quote-mark" aria-hidden="true">&#8220;</span><p>{item.summary || item.description}</p><footer>{item.image ? <img src={assetUrl(item.image)} alt="" loading="lazy" /> : <span className="about-testimonial-avatar">{(item.title || "C").trim().split(/\s+/).map((part) => part[0]).slice(0, 2).join("").toUpperCase()}</span>}<span><strong>{item.title}</strong>{(item.role || item.company) && <small>{[item.role, item.company].filter(Boolean).join(" · ")}</small>}</span><i className="about-testimonial-spark" /></footer></article></Reveal>)}</div>
   </div></section>;
 }
@@ -121,17 +133,23 @@ function TechnologyShowcase({ items }) {
   }, []);
   useEffect(() => {
     if (paused || reducedMotion || items.length < 2) return undefined;
-    const timer = window.setInterval(() => setActiveIndex((index) => (index + 1) % items.length), 1450);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setActiveIndex((index) => (index + 1) % items.length);
+    }, 4800);
     return () => window.clearInterval(timer);
   }, [items.length, paused, reducedMotion]);
+  useEffect(() => {
+    setActiveIndex((index) => items.length ? index % items.length : 0);
+  }, [items.length]);
+  const move = (direction) => setActiveIndex((index) => (index + direction + items.length) % items.length);
   const positionFor = (index) => {
     if (index === activeIndex) return "active";
     if (index === (activeIndex - 1 + items.length) % items.length) return "previous";
     if (index === (activeIndex + 1) % items.length) return "next";
     return "hidden";
   };
-  return <div className="tech-showcase" tabIndex={0} aria-label="Technology capabilities carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
-    <div className="tech-stage" aria-live="off">{items.map((item, index) => {
+  return <div className="tech-showcase" role="region" aria-label="Technology capabilities carousel" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)} onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false); }}>
+    <div className="tech-stage" aria-live={paused ? "polite" : "off"}>{items.map((item, index) => {
       const Icon = technologyIconFor(item.category);
       const position = positionFor(index);
       return <article className={`tech-slide tech-slide-${position}`} key={item._id} aria-hidden={position !== "active"}>
@@ -141,6 +159,12 @@ function TechnologyShowcase({ items }) {
         <p>{item.summary || item.description || "Part of our toolkit for thoughtful digital products."}</p>
       </article>;
     })}</div>
+    {items.length > 1 && <div className="tech-showcase-controls">
+      <button type="button" onClick={() => move(-1)} aria-label="Previous technology"><ArrowLeft size={17} /></button>
+      <span className="sr-only">{activeIndex + 1} of {items.length} technologies</span>
+      <span aria-hidden="true">{String(activeIndex + 1).padStart(2, "0")} <i /> {String(items.length).padStart(2, "0")}</span>
+      <button type="button" onClick={() => move(1)} aria-label="Next technology"><ArrowRight size={17} /></button>
+    </div>}
   </div>;
 }
 
@@ -213,7 +237,7 @@ export function AboutPage() {
   return <>
     <section className="about-hero container">
       <div className="about-hero-copy">
-        <span className="eyebrow"><i className="about-live-dot" /> Who we are � InnoVixus</span>
+        <span className="eyebrow"><i className="about-live-dot" /> Who we are · InnoVixus</span>
         <h1>Meet the people behind <em>your next big idea.</em></h1>
         <p>We are an IT and digital product company helping businesses turn ideas into websites, apps and creative, secure software. Our team brings design and engineering together from the first conversation through launch and beyond.</p>
         <div className="about-hero-actions"><Link className="button" to="/contact">Talk to our team <ArrowUpRight size={17} /></Link><a className="button button-quiet" href="#about-approach">See how we work <ArrowRight size={16} /></a></div>
