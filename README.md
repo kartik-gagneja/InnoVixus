@@ -62,7 +62,7 @@ Public content only includes published records. Admin endpoints require an authe
 
 ## Editing website content
 
-The homepage hero reads its title and description (or summary) from the published `home` page. The About page uses the published `about` page, including its mission and vision. The Services listing and detail pages read published service records; edit their summary, description, included deliverables, and outcome in **Admin → Services**. Save and set an item to `published` for it to appear publicly; drafts and archived records stay private. Clearing an optional field while editing removes its saved value.
+The homepage hero reads its title and description (or summary) from the published `home` page. The About page uses the published `about` page, including its mission and vision. Published records in **Admin → Services** override the built-in starter catalog; edit their summary, description, included deliverables, and outcome. When no services are published, the starter catalog remains visible. Drafts and archived CMS records are not shown publicly. Clearing an optional field while editing removes its saved value.
 
 ## Project assumptions and scope
 
