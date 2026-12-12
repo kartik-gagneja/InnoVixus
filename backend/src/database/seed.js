@@ -7,8 +7,8 @@ import { Admin, contentModels } from "./models/index.js";
 const seed = [
   // Home/About page copy, metadata aur company details.
   ["pages", {
-    title: "Technology that moves your ideas forward.", slug: "home", category: "home",
-    summary: "We bring product thinking, design and engineering together to turn ambitious plans into useful digital experiences.",
+    title: "Build what's next with confidence.", slug: "home", category: "home",
+    summary: "We combine web, mobile, cloud, AI and security expertise to turn complex requirements into fast, useful and scalable digital products.",
     status: "published", sortOrder: 0
   }],
   ["pages", {

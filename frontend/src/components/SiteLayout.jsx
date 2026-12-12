@@ -42,6 +42,106 @@ export function Reveal({ children, className = "" }) {
   return <div ref={ref} className={`reveal ${visible ? "is-visible" : ""} ${className}`}>{children}</div>;
 }
 
+function ParticleWave() {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const context = canvas.getContext("2d");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointer = { x: .5, y: .5 };
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let start = performance.now();
+    const floating = Array.from({ length: 34 }, (_, index) => ({
+      x: (index * 97) % 100,
+      y: (index * 47) % 80 + 5,
+      size: index % 5 === 0 ? 2.4 : 1.2,
+      phase: index * .73
+    }));
+    const resize = () => {
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    const move = (event) => { pointer.x = event.clientX / Math.max(width, 1); pointer.y = event.clientY / Math.max(height, 1); };
+    const draw = (now) => {
+      const time = motionQuery.matches ? 0 : now - start;
+      context.clearRect(0, 0, width, height);
+      const gradient = context.createRadialGradient(width * .56, height * .62, 0, width * .56, height * .62, Math.max(width, height) * .7);
+      gradient.addColorStop(0, "rgba(83, 60, 219, .12)");
+      gradient.addColorStop(.48, "rgba(16, 38, 116, .06)");
+      gradient.addColorStop(1, "rgba(3, 4, 14, 0)");
+      context.fillStyle = gradient;
+      context.fillRect(0, 0, width, height);
+      const cols = Math.min(42, Math.max(24, Math.round(width / 34)));
+      const rows = 13;
+      for (let row = 0; row < rows; row += 1) {
+        let previous = null;
+        for (let column = 0; column < cols; column += 1) {
+          const progress = column / (cols - 1);
+          const x = progress * width + (pointer.x - .5) * 26 + Math.sin(time * .00035 + row) * 4;
+          const y = height * .72 + row * 22 + Math.sin(progress * 8 + time * .0011 + row * .42) * 31 + Math.cos(progress * 13 - time * .0007) * 12 + (pointer.y - .5) * 18;
+          const alpha = Math.max(.08, .52 - row * .025);
+          context.fillStyle = column % 5 === 0 ? `rgba(205, 126, 255, ${alpha})` : `rgba(80, 194, 255, ${alpha})`;
+          context.beginPath();
+          context.arc(x, y, column % 6 === 0 ? 1.8 : 1, 0, Math.PI * 2);
+          context.fill();
+          if (previous) {
+            context.strokeStyle = `rgba(110, 122, 255, ${alpha * .18})`;
+            context.lineWidth = .7;
+            context.beginPath();
+            context.moveTo(previous.x, previous.y);
+            context.lineTo(x, y);
+            context.stroke();
+          }
+          previous = { x, y };
+        }
+      }
+      context.save();
+      context.translate(width * (.72 + (pointer.x - .5) * .05), height * (.3 + (pointer.y - .5) * .04));
+      context.rotate(-.18);
+      context.strokeStyle = "rgba(121, 92, 255, .28)";
+      context.shadowColor = "rgba(99, 93, 255, .65)";
+      context.shadowBlur = 18;
+      context.lineWidth = 1;
+      context.beginPath();
+      context.ellipse(0, 0, Math.min(width * .2, 260), 45, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.strokeStyle = "rgba(63, 201, 255, .2)";
+      context.beginPath();
+      context.ellipse(0, 0, Math.min(width * .25, 330), 74, 0, 0, Math.PI * 2);
+      context.stroke();
+      context.restore();
+      floating.forEach((particle) => {
+        const x = width * particle.x / 100 + (pointer.x - .5) * particle.size * 14;
+        const y = height * particle.y / 100 + (motionQuery.matches ? 0 : Math.sin(time * .001 + particle.phase) * 9);
+        const glow = .2 + (Math.sin(time * .002 + particle.phase) + 1) * .18;
+        context.fillStyle = particle.phase % 2 > 1 ? `rgba(216, 142, 255, ${glow})` : `rgba(106, 211, 255, ${glow})`;
+        context.shadowColor = context.fillStyle;
+        context.shadowBlur = 9;
+        context.beginPath();
+        context.arc(x, y, particle.size, 0, Math.PI * 2);
+        context.fill();
+        context.shadowBlur = 0;
+      });
+      if (!motionQuery.matches) frame = window.requestAnimationFrame(draw);
+    };
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", move, { passive: true });
+    draw(start);
+    return () => { window.cancelAnimationFrame(frame); window.removeEventListener("resize", resize); window.removeEventListener("pointermove", move); };
+  }, []);
+  return <canvas ref={canvasRef} className="particle-wave-canvas" aria-hidden="true" />;
+}
+
 export function SiteLayout() {
   // Public site ka shared header, responsive navigation, page slot aur footer manage karta hai.
   const [menuOpen, setMenuOpen] = useState(false);
@@ -65,11 +165,11 @@ export function SiteLayout() {
   }, []);
   return (
     <>
-      {(isHomePage || isAboutPage) && <div className="site-bg-motion" aria-hidden="true"><div className="site-bg-orb site-bg-orb-cyan" /><div className="site-bg-orb site-bg-orb-blue" /><div className="site-bg-orb site-bg-orb-violet" /><svg className="site-bg-network" viewBox="0 0 1600 900" preserveAspectRatio="none">
+      <div className="site-bg-motion" aria-hidden="true"><div className="site-bg-orb site-bg-orb-cyan" /><div className="site-bg-orb site-bg-orb-blue" /><div className="site-bg-orb site-bg-orb-violet" /><svg className="site-bg-network" viewBox="0 0 1600 900" preserveAspectRatio="none">
         <g className="network-nodes"><circle cx="78" cy="82" r="3"/><circle cx="155" cy="218" r="4"/><circle cx="276" cy="124" r="5"/><circle cx="396" cy="186" r="3"/><circle cx="534" cy="104" r="5"/><circle cx="681" cy="171" r="3"/><circle cx="798" cy="78" r="5"/><circle cx="928" cy="165" r="3"/><circle cx="1072" cy="88" r="4"/><circle cx="1208" cy="186" r="5"/><circle cx="1363" cy="114" r="3"/><circle cx="1518" cy="209" r="5"/><circle cx="196" cy="372" r="5"/><circle cx="328" cy="438" r="3"/><circle cx="465" cy="331" r="5"/><circle cx="604" cy="402" r="4"/><circle cx="748" cy="300" r="5"/><circle cx="886" cy="369" r="3"/><circle cx="1030" cy="272" r="5"/><circle cx="1174" cy="356" r="4"/><circle cx="1320" cy="268" r="5"/><circle cx="1464" cy="352" r="3"/><circle cx="142" cy="638" r="3"/><circle cx="278" cy="714" r="5"/><circle cx="418" cy="588" r="4"/><circle cx="554" cy="672" r="3"/><circle cx="699" cy="560" r="5"/><circle cx="837" cy="644" r="3"/><circle cx="978" cy="526" r="5"/><circle cx="1115" cy="613" r="4"/><circle cx="1261" cy="493" r="5"/><circle cx="1399" cy="584" r="3"/><circle cx="1534" cy="470" r="5"/><circle cx="44" cy="804" r="4"/><circle cx="214" cy="862" r="3"/><circle cx="374" cy="786" r="5"/><circle cx="579" cy="845" r="3"/><circle cx="763" cy="790" r="4"/><circle cx="943" cy="866" r="5"/><circle cx="1136" cy="788" r="3"/><circle cx="1298" cy="842" r="5"/><circle cx="1470" cy="778" r="3"/><circle cx="1572" cy="856" r="4"/></g>
         <g className="network-pulses"><circle cx="534" cy="104" r="8"/><circle cx="1030" cy="272" r="7"/><circle cx="699" cy="560" r="8"/><circle cx="1363" cy="114" r="7"/></g>
         <g className="network-travelers"><circle r="4"><animateMotion dur="3.2s" repeatCount="indefinite" path="M155 218 C265 78 445 264 534 104 S735 236 681 171" /></circle><circle r="3.5"><animateMotion dur="4.1s" begin="-1.7s" repeatCount="indefinite" path="M196 372 C290 520 434 252 604 402 S800 220 886 369" /></circle><circle r="4"><animateMotion dur="3.6s" begin="-2.2s" repeatCount="indefinite" path="M978 526 C1100 450 1160 710 1261 493 S1420 682 1534 470" /></circle><circle r="3"><animateMotion dur="4.7s" begin="-3.4s" repeatCount="indefinite" path="M928 165 C1040 60 1130 462 1174 356 S1390 210 1464 352" /></circle><circle r="3.5"><animateMotion dur="3.8s" begin="-1.1s" repeatCount="indefinite" path="M44 804 C200 716 264 905 374 786 S655 737 763 790" /></circle><circle r="4"><animateMotion dur="4.4s" begin="-2.8s" repeatCount="indefinite" path="M943 866 C1050 725 1185 910 1298 842 S1450 710 1572 856" /></circle></g>
-      </svg></div>}
+      </svg></div>
       <ScrollReset />
       <a className="skip-link" href="#main">Skip to content</a>
       {/* Sticky header: desktop mega menus, mobile toggle aur direct contact actions. */}

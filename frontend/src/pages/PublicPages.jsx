@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, Clock3, Code2, Globe2, Layers3, Mail, MapPin, MessageCircle, MoveUpRight, Palette, Phone, ShieldCheck, Smartphone, Sparkles, Video } from "lucide-react";
 import { api, assetUrl, useSeo } from "../api.js";
@@ -169,6 +169,31 @@ function TechnologyShowcase({ items }) {
   </div>;
 }
 
+function InteractiveValueCard({ Icon, title, copy }) {
+  const handlePointerMove = (event) => {
+    const card = event.currentTarget;
+    const rect = card.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width) * 100;
+    const y = ((event.clientY - rect.top) / rect.height) * 100;
+    const rotateX = ((y - 50) / 50) * -2.5;
+    const rotateY = ((x - 50) / 50) * 3;
+    card.style.setProperty("--pointer-x", `${x}%`);
+    card.style.setProperty("--pointer-y", `${y}%`);
+    card.style.setProperty("--card-rotate-x", `${rotateX}deg`);
+    card.style.setProperty("--card-rotate-y", `${rotateY}deg`);
+  };
+  const resetPointer = (event) => {
+    const card = event.currentTarget;
+    card.style.setProperty("--pointer-x", "50%");
+    card.style.setProperty("--pointer-y", "35%");
+    card.style.setProperty("--card-rotate-x", "0deg");
+    card.style.setProperty("--card-rotate-y", "0deg");
+  };
+  return <article className="it-value-card" onPointerMove={handlePointerMove} onPointerLeave={resetPointer}>
+    <span className="icon-tile"><Icon size={21} /></span><h3>{title}</h3><p>{copy}</p>
+  </article>;
+}
+
 // Home carousel ka fallback; published technology records milne par API list prefer hoti hai.
 const homeTechnologyCatalog = [
   { _id: "react", title: "React", category: "Frontend", summary: "Fast, accessible interfaces for responsive web products." },
@@ -183,17 +208,153 @@ const homeTechnologyCatalog = [
   { _id: "figma", title: "Figma", category: "Design", summary: "Collaborative interfaces, prototypes and design systems." }
 ];
 
+function AnimatedHeroTitle({ title, highlightFrom }) {
+  const words = title.trim().split(/\s+/);
+  const highlightStart = highlightFrom ?? Math.max(words.length - 2, 0);
+  const moveWord = (event) => {
+    const word = event.currentTarget;
+    const rect = word.getBoundingClientRect();
+    const x = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    const y = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+    word.style.setProperty("--font-shift-x", `${x * 8}px`);
+    word.style.setProperty("--font-shift-y", `${y * 6}px`);
+    word.style.setProperty("--font-tilt", `${x * 2.5}deg`);
+  };
+  const resetWord = (event) => {
+    const word = event.currentTarget;
+    word.style.setProperty("--font-shift-x", "0px");
+    word.style.setProperty("--font-shift-y", "0px");
+    word.style.setProperty("--font-tilt", "0deg");
+  };
+  return <h1 aria-label={title}>
+    {words.map((word, index) => <span className={index >= highlightStart ? "hero-title-highlight" : "hero-title-word"} key={`${word}-${index}`} style={{ "--word-index": index }}><span className="hero-title-cursor" onPointerMove={moveWord} onPointerLeave={resetWord}>{word}</span></span>)}
+  </h1>;
+}
+
+function SectionParticles({ variant = "blue" }) {
+  const canvasRef = useRef(null);
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const section = canvas?.parentElement;
+    if (!canvas || !section) return undefined;
+    const context = canvas.getContext("2d");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointer = { x: -1000, y: -1000, active: false };
+    const palette = variant === "violet"
+      ? [[172, 113, 255], [89, 205, 255]]
+      : variant === "cyan"
+        ? [[95, 225, 255], [168, 139, 255]]
+        : [[109, 150, 255], [204, 127, 255]];
+    const particles = Array.from({ length: 46 }, (_, index) => ({
+      x: (index * 71 + 13) % 100,
+      y: (index * 43 + 9) % 100,
+      size: index % 8 === 0 ? 2.1 : index % 3 === 0 ? 1.4 : .85,
+      depth: .35 + ((index * 17) % 65) / 100,
+      phase: index * .71
+    }));
+    let width = 0;
+    let height = 0;
+    let frame = 0;
+    let start = performance.now();
+    const resize = () => {
+      const rect = section.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
+      canvas.width = width * ratio;
+      canvas.height = height * ratio;
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    };
+    const move = (event) => {
+      const rect = section.getBoundingClientRect();
+      pointer.x = event.clientX - rect.left;
+      pointer.y = event.clientY - rect.top;
+      pointer.active = pointer.y >= -80 && pointer.y <= rect.height + 80 && pointer.x >= -80 && pointer.x <= rect.width + 80;
+    };
+    const leave = () => { pointer.active = false; };
+    const draw = (now) => {
+      const time = reducedMotion.matches ? 0 : now - start;
+      context.clearRect(0, 0, width, height);
+      const glowX = pointer.active ? pointer.x : width * .62;
+      const glowY = pointer.active ? pointer.y : height * .42;
+      const glow = context.createRadialGradient(glowX, glowY, 0, glowX, glowY, Math.max(width, height) * .45);
+      glow.addColorStop(0, `rgba(${palette[0].join(",")}, .13)`);
+      glow.addColorStop(.52, `rgba(${palette[1].join(",")}, .045)`);
+      glow.addColorStop(1, "rgba(4, 5, 15, 0)");
+      context.fillStyle = glow;
+      context.fillRect(0, 0, width, height);
+      const points = particles.map((particle) => {
+        const driftX = reducedMotion.matches ? 0 : Math.sin(time * .00028 + particle.phase) * 8;
+        const driftY = reducedMotion.matches ? 0 : Math.cos(time * .00038 + particle.phase) * 7;
+        const distanceX = pointer.active ? pointer.x - (width * particle.x / 100) : 0;
+        const distanceY = pointer.active ? pointer.y - (height * particle.y / 100) : 0;
+        const influence = pointer.active ? Math.max(0, 1 - Math.hypot(distanceX, distanceY) / 230) : 0;
+        return { x: width * particle.x / 100 + driftX + distanceX * influence * .035 * particle.depth, y: height * particle.y / 100 + driftY + distanceY * influence * .035 * particle.depth, particle, influence };
+      });
+      points.forEach((point, index) => {
+        points.slice(index + 1, index + 5).forEach((other) => {
+          const distance = Math.hypot(point.x - other.x, point.y - other.y);
+          if (distance < 150) {
+            context.strokeStyle = `rgba(${palette[1].join(",")}, ${Math.max(0, .105 - distance / 2200)})`;
+            context.lineWidth = .65;
+            context.beginPath();
+            context.moveTo(point.x, point.y);
+            context.lineTo(other.x, other.y);
+            context.stroke();
+          }
+        });
+        if (point.influence > .08) {
+          context.strokeStyle = `rgba(${palette[0].join(",")}, ${point.influence * .22})`;
+          context.beginPath();
+          context.moveTo(point.x, point.y);
+          context.lineTo(pointer.x, pointer.y);
+          context.stroke();
+        }
+        const pulse = reducedMotion.matches ? .3 : .22 + (Math.sin(time * .0018 + point.particle.phase) + 1) * .13;
+        const alpha = pulse + point.influence * .45;
+        context.fillStyle = `rgba(${palette[index % 2].join(",")}, ${alpha})`;
+        context.shadowColor = context.fillStyle;
+        context.shadowBlur = point.influence > .08 ? 12 : 5;
+        context.beginPath();
+        context.arc(point.x, point.y, point.particle.size + point.influence * 1.2, 0, Math.PI * 2);
+        context.fill();
+        context.shadowBlur = 0;
+      });
+      if (!reducedMotion.matches) frame = window.requestAnimationFrame(draw);
+    };
+    const observer = new ResizeObserver(resize);
+    observer.observe(section);
+    resize();
+    window.addEventListener("pointermove", move, { passive: true });
+    section.addEventListener("pointerleave", leave, { passive: true });
+    draw(start);
+    return () => { window.cancelAnimationFrame(frame); observer.disconnect(); window.removeEventListener("pointermove", move); section.removeEventListener("pointerleave", leave); };
+  }, [variant]);
+  return <canvas ref={canvasRef} className="section-particle-canvas" aria-hidden="true" />;
+}
+
 export function HomePage() {
   // Homepage copy/SEO aur technologies load hote hain; hero copy ka built-in fallback bhi available hai.
   const [home, setHome] = useState({ item: null });
   useEffect(() => { api("/public/pages/home").then(({ item }) => setHome({ item })).catch(() => setHome({ item: null })); }, []);
   useSeo(home.item?.metadata?.title || "Technology that moves ideas forward", home.item?.metadata?.description || home.item?.summary || "Modern web, mobile, AI, cloud and cybersecurity technology for ambitious teams.");
+  const heroTitle = home.item?.title && !["Technology that moves your ideas forward.", "Build what’s next with confidence.", "Build whatâ€™s next with confidence."].includes(home.item.title)
+    ? home.item.title
+    : "Build what's next with confidence.";
+  const defaultHomeSummary = "We bring product thinking, design and engineering together to turn ambitious plans into useful digital experiences.";
+  const heroDescription = home.item?.description || (home.item?.summary && home.item.summary !== defaultHomeSummary
+    ? home.item.summary
+    : "We combine web, mobile, cloud, AI and security expertise to turn complex requirements into fast, useful and scalable digital products.");
   const technologies = usePublic("technologies");
   const technologyItems = technologies.items.length
     ? [...technologies.items].sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0))
     : homeTechnologyCatalog;
   return <>
     <section className="hero-section hero-home home-tech-hero">
+      <SectionParticles variant="violet" />
+      <div className="hero-space-scene" aria-hidden="true"><span className="hero-space-grid" /><span className="hero-space-star hero-space-star-one" /><span className="hero-space-star hero-space-star-two" /><span className="hero-space-star hero-space-star-three" /></div>
       <div className="hero-light-columns" aria-hidden="true" />
       <div className="hero-tech-orbit" aria-hidden="true">
         <span className="hero-tech-ring hero-tech-ring-one" />
@@ -202,22 +363,22 @@ export function HomePage() {
         {[Code2, Palette, Smartphone, Sparkles, ShieldCheck, Globe2].map((Icon, index) => <span className={`hero-tech-node hero-tech-node-${index + 1}`} key={index}><Icon size={18} /></span>)}
       </div>
       <div className="hero-copy hero-home-copy">
-        <div className="hero-kicker"><span className="status-dot" /> Modern engineering, thoughtful delivery</div>
-        <h1>{home.item?.title || "Technology that moves business forward."}</h1>
-        <p>{home.item?.description || home.item?.summary || "We combine web, mobile, cloud, AI and security expertise to turn complex requirements into fast, useful and scalable digital products."}</p>
-        <div className="hero-actions"><Link className="button" to="/technologies">Explore technologies <ArrowUpRight size={17} /></Link><Link className="button button-quiet" to="/contact">Start a project <ArrowRight size={16} /></Link></div>
+        <div className="hero-kicker"><span className="status-dot" /> Latest UI · All components</div>
+        <AnimatedHeroTitle title={heroTitle} />
+        <p>{heroDescription}</p>
+        <div className="hero-actions"><Link className="button" to="/technologies">View my work <ArrowUpRight size={17} /></Link><Link className="button button-quiet" to="/contact">Let's connect <ArrowRight size={16} /></Link></div>
       </div>
     </section>
-    <section className="intro-section container" id="intro"><Reveal><div className="intro-statement"><span className="eyebrow">The right stack, the right outcome</span><h2>From interface to infrastructure, <em>everything connects.</em></h2></div><div className="intro-aside"><p>Our team chooses technologies around real product goals - keeping performance, accessibility, security and long-term maintainability at the centre.</p><Link className="text-link" to="/technologies">View our technology capabilities <ArrowUpRight size={16} /></Link></div></Reveal></section>
-    <section className="technology-band"><div className="container"><Reveal className="technology-band-heading"><span className="eyebrow">Technology that delivers</span><h2>Built with a modern, secure <em>technology stack.</em></h2><p>We choose proven tools around every product goal - from interfaces and mobile apps to cloud systems, AI and cybersecurity.</p></Reveal><div className="technology-orbital-art" aria-hidden="true"><span /><i /><b /></div>{technologies.loading && <PageState state={technologies} noun="technologies" showEmpty={false} />}{!technologies.loading && (technologyItems.length ? <TechnologyShowcase items={technologyItems} /> : <p className="quiet-note">Approved technology capabilities will appear here when published.</p>)}<Link className="tech-explore-button" to="/technologies">Explore technologies <span><ArrowUpRight size={16} /></span></Link></div></section>
-    <section className="home-tech-grid-section"><div className="container"><SectionHeading eyebrow="Technology for business" title="Digital foundations made for real work." copy="A connected technology approach helps products perform today and evolve confidently tomorrow." /><div className="it-value-grid">
+    <section className="intro-section container" id="intro"><SectionParticles variant="cyan" /><Reveal><div className="intro-statement"><span className="eyebrow">The right stack, the right outcome</span><h2>From interface to infrastructure, <em>everything connects.</em></h2></div><div className="intro-aside"><p>Our team chooses technologies around real product goals - keeping performance, accessibility, security and long-term maintainability at the centre.</p><Link className="text-link" to="/technologies">View our technology capabilities <ArrowUpRight size={16} /></Link></div></Reveal></section>
+    <section className="technology-band"><SectionParticles variant="blue" /><div className="container"><Reveal className="technology-band-heading"><span className="eyebrow">Technology that delivers</span><h2>Built with a modern, secure <em>technology stack.</em></h2><p>We choose proven tools around every product goal - from interfaces and mobile apps to cloud systems, AI and cybersecurity.</p></Reveal><div className="technology-orbital-art" aria-hidden="true"><span className="technology-orbit-ring" /><i /><b />{technologyItems.slice(0, 6).map((item, index) => { const Icon = technologyIconFor(item.category); const angle = (index / Math.min(technologyItems.length, 6)) * Math.PI * 2; return <span className="technology-orbit-node" key={item._id} style={{ "--node-x": `${Math.cos(angle) * 43}%`, "--node-y": `${Math.sin(angle) * 36}%`, "--node-delay": `${index * -0.55}s` }}><span className="technology-orbit-node-face"><Icon size={20} strokeWidth={1.8} /></span></span>; })}</div>{technologies.loading && <PageState state={technologies} noun="technologies" showEmpty={false} />}{!technologies.loading && (technologyItems.length ? <TechnologyShowcase items={technologyItems} /> : <p className="quiet-note">Approved technology capabilities will appear here when published.</p>)}<Link className="tech-explore-button" to="/technologies">Explore technologies <span><ArrowUpRight size={16} /></span></Link></div></section>
+    <section className="home-tech-grid-section"><SectionParticles variant="violet" /><div className="container"><SectionHeading eyebrow="Technology for business" title="Digital foundations made for real work." copy="A connected technology approach helps products perform today and evolve confidently tomorrow." /><div className="it-value-grid">
       {[
         [Code2, "Software and product engineering", "We plan and build websites, mobile apps, and digital products around the needs of your customers and team."],
         [Sparkles, "Practical AI and automation", "We explore where AI and automation can simplify repetitive workflows and support better day-to-day decisions."],
         [ShieldCheck, "Security-minded delivery", "We consider privacy, access, and common security risks as part of designing and building digital experiences."]
-      ].map(([Icon, title, copy]) => <Reveal className="it-value-card" key={title}><span className="icon-tile"><Icon size={21} /></span><h3>{title}</h3><p>{copy}</p></Reveal>)}
+      ].map(([Icon, title, copy]) => <Reveal className="it-value-reveal" key={title}><InteractiveValueCard Icon={Icon} title={title} copy={copy} /></Reveal>)}
     </div><Link className="text-link it-value-link" to="/contact">Discuss your project <ArrowUpRight size={16} /></Link></div></section>
-    <section className="process-section"><div className="container"><SectionHeading eyebrow="How we work" title="A clear path from idea to impact." copy="Small, collaborative steps make complex work easier to navigate." /><div className="process-grid">{[
+    <section className="process-section"><SectionParticles variant="blue" /><div className="container"><SectionHeading eyebrow="How we work" title="A clear path from idea to impact." copy="Small, collaborative steps make complex work easier to navigate." /><div className="process-grid">{[
       ["01", "Discover", "Understand the people, goals and constraints behind the opportunity."],
       ["02", "Shape", "Align on a plan, experience and technical approach that fits."],
       ["03", "Build", "Deliver in focused increments, with quality and feedback built in."],
@@ -235,10 +396,12 @@ export function AboutPage() {
   const testimonials = usePublic("testimonials");
   const content = page.item;
   return <>
-    <section className="about-hero container">
+    <section className="about-hero container"><SectionParticles variant="violet" />
+      <div className="hero-space-scene about-hero-space-scene" aria-hidden="true"><span className="hero-space-grid" /><span className="hero-space-orbit hero-space-orbit-one" /><span className="hero-space-orbit hero-space-orbit-two" /><span className="hero-space-planet"><i /><b /></span><span className="hero-space-star hero-space-star-one" /><span className="hero-space-star hero-space-star-two" /><span className="hero-space-star hero-space-star-three" /></div>
+      <div className="hero-light-columns" aria-hidden="true" />
       <div className="about-hero-copy">
         <span className="eyebrow"><i className="about-live-dot" /> Who we are · InnoVixus</span>
-        <h1>Meet the people behind <em>your next big idea.</em></h1>
+        <AnimatedHeroTitle title="Meet the people behind your next big idea." highlightFrom={4} />
         <p>We are an IT and digital product company helping businesses turn ideas into websites, apps and creative, secure software. Our team brings design and engineering together from the first conversation through launch and beyond.</p>
         <div className="about-hero-actions"><Link className="button" to="/contact">Talk to our team <ArrowUpRight size={17} /></Link><a className="button button-quiet" href="#about-approach">See how we work <ArrowRight size={16} /></a></div>
         <div className="about-hero-caption"><span /> Digital products, designed and built around your goals</div>
@@ -268,6 +431,17 @@ export function ServicesPage() {
   // Published services CMS se load karta hai aur delivery process ke saath showcase karta hai.
   useSeo("Services | InnoVixus", "Explore InnoVixus web, mobile, software, AI, design, security and commerce services.");
   const state = usePublic("services");
+  useEffect(() => {
+    const hero = document.querySelector(".services-hero");
+    if (!hero) return undefined;
+    const move = (event) => {
+      const rect = hero.getBoundingClientRect();
+      hero.style.setProperty("--services-pointer-x", `${((event.clientX - rect.left) / rect.width) * 100}%`);
+      hero.style.setProperty("--services-pointer-y", `${((event.clientY - rect.top) / rect.height) * 100}%`);
+    };
+    window.addEventListener("pointermove", move, { passive: true });
+    return () => window.removeEventListener("pointermove", move);
+  }, []);
   const services = (state.items.length ? state.items : serviceCatalog).map((service) => ({
     ...service,
     icon: service.icon || serviceIcons[service.slug] || Layers3
@@ -357,7 +531,7 @@ export function TechnologiesPage() {
     { _id: "t10", title: "GitHub Actions", category: "DevOps", summary: "Automated testing and dependable delivery pipelines." }
   ];
   return <>
-    <section className="technologies-hero">
+    <section className="technologies-hero"><SectionParticles variant="blue" />
       <div className="technologies-hero-grid" aria-hidden="true" />
       <div className="container technologies-hero-inner">
         <div className="technologies-hero-copy">
@@ -380,19 +554,19 @@ export function TechnologiesPage() {
         </div>
       </div>
     </section>
-    <section className="technology-capabilities-section" id="technology-capabilities">
+    <section className="technology-capabilities-section" id="technology-capabilities"><SectionParticles variant="cyan" />
       <div className="container">
         <SectionHeading eyebrow="Capabilities" title="Every layer of a modern digital product." copy="From first prototype to secure production systems, we bring the right expertise together around the outcome." />
         <div className="technology-capability-grid">{capabilities.map(({ title, category, icon: Icon, copy, tools }, index) => <Reveal className="technology-capability-reveal" key={title}><article className="technology-capability-card" style={{ "--capability-index": index }}><div className="technology-capability-top"><span className="technology-capability-icon"><Icon size={23} /></span><span>{String(index + 1).padStart(2, "0")}</span></div><small>{category}</small><h2>{title}</h2><p>{copy}</p><div className="technology-tools">{tools}</div></article></Reveal>)}</div>
       </div>
     </section>
-    <section className="technology-stack-section">
+    <section className="technology-stack-section"><SectionParticles variant="violet" />
       <div className="container">
         <Reveal className="technology-stack-heading"><span className="eyebrow">Our technology stack</span><h2>Proven tools.<span> Thoughtfully chosen.</span></h2><p>We select technologies for your team, timeline, security needs and long-term scale - not simply for trends.</p></Reveal>
         <div className="technology-stack-grid">{stack.map((item, index) => <Reveal className="technology-stack-card-wrap" key={item._id || item.title}><article className="technology-stack-card" style={{ "--stack-index": index }}><span>{String(index + 1).padStart(2, "0")}</span><small>{item.category || "Technology"}</small><h3>{item.title}</h3><p>{item.summary || item.description || "Part of our modern, maintainable delivery toolkit."}</p></article></Reveal>)}</div>
       </div>
     </section>
-    <section className="technology-approach-section">
+    <section className="technology-approach-section"><SectionParticles variant="blue" />
       <div className="container"><SectionHeading eyebrow="How we choose" title="Architecture follows the problem." copy="Technology decisions should be understandable, maintainable and directly connected to the value your product needs to create." /><div className="technology-approach-grid">{[
       ["01", "Understand", "We study users, workflows, integrations, constraints and the roadmap before recommending a stack."],
       ["02", "Design", "We define architecture, security boundaries and data flows that keep the product clear and scalable."],
@@ -502,7 +676,7 @@ export function ContactPage() {
   // Contact details, inquiry form aur request submit hone ke baad ka process dikhata hai.
   useSeo("Contact InnoVixus", "Discuss a website, mobile app, custom software, AI, design or cybersecurity project with InnoVixus.");
   return <>
-    <section className="contact-hero">
+    <section className="contact-hero"><SectionParticles variant="violet" />
       <div className="contact-hero-grid" aria-hidden="true" />
       <div className="contact-hero-glow" aria-hidden="true" />
       <div className="container contact-hero-inner">
@@ -519,7 +693,7 @@ export function ContactPage() {
         </Reveal>}
       </div>
     </section>
-    <section className="contact-content-section">
+    <section className="contact-content-section"><SectionParticles variant="cyan" />
       <div className="container contact-layout">
         <aside className="contact-details">
           <Reveal>
