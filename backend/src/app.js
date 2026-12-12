@@ -40,7 +40,21 @@ export async function createApp() {
   app.use("/media", express.static(mediaDirectory, { dotfiles: "deny", index: false, maxAge: "1d" }));
   // Login guessing aur public form/API spam ko rate limit karta hai.
   app.use("/api/auth/login", rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: "draft-7", legacyHeaders: false }));
-  app.use("/api/public", rateLimit({ windowMs: 15 * 60 * 1000, limit: 100, standardHeaders: "draft-7", legacyHeaders: false }));
+  // Public reads power multiple sections and should not exhaust the form-submission quota.
+  app.use("/api/public", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 1200,
+    skip: (req) => req.method !== "GET",
+    standardHeaders: "draft-7",
+    legacyHeaders: false
+  }));
+  app.use("/api/public", rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    skip: (req) => req.method === "GET",
+    standardHeaders: "draft-7",
+    legacyHeaders: false
+  }));
   app.get("/api/health", (req, res) => res.json({ status: "ok", database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" }));
   // API endpoints ko auth, public aur admin route groups mein mount karta hai.
   app.use("/api/auth", authRoutes);

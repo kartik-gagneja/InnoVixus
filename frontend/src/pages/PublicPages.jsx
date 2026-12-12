@@ -16,7 +16,8 @@ function usePublic(resource, params = "") {
     setState((current) => ({ ...current, loading: true, error: "" }));
     api(`/public/${resource}${params}`)
       .then((result) => active && setState({ items: result.items || [], loading: false, error: "" }))
-      .catch((error) => active && setState({ items: [], loading: false, error: error.message }));
+      // Published CMS lists are optional; built-in page content remains usable when the API is offline.
+      .catch(() => active && setState({ items: [], loading: false, error: "" }));
     return () => { active = false; };
   }, [resource, params, reload]);
   return { ...state, retry: () => setReload((count) => count + 1) };
@@ -184,8 +185,8 @@ const homeTechnologyCatalog = [
 
 export function HomePage() {
   // Homepage copy/SEO aur technologies load hote hain; hero copy ka built-in fallback bhi available hai.
-  const [home, setHome] = useState({ item: null, error: "" });
-  useEffect(() => { api("/public/pages/home").then(({ item }) => setHome({ item, error: "" })).catch((error) => setHome({ item: null, error: error.message })); }, []);
+  const [home, setHome] = useState({ item: null });
+  useEffect(() => { api("/public/pages/home").then(({ item }) => setHome({ item })).catch(() => setHome({ item: null })); }, []);
   useSeo(home.item?.metadata?.title || "Technology that moves ideas forward", home.item?.metadata?.description || home.item?.summary || "Modern web, mobile, AI, cloud and cybersecurity technology for ambitious teams.");
   const technologies = usePublic("technologies");
   const technologyItems = technologies.items.length
@@ -201,7 +202,6 @@ export function HomePage() {
         {[Code2, Palette, Smartphone, Sparkles, ShieldCheck, Globe2].map((Icon, index) => <span className={`hero-tech-node hero-tech-node-${index + 1}`} key={index}><Icon size={18} /></span>)}
       </div>
       <div className="hero-copy hero-home-copy">
-        {home.error && <p className="content-load-error" role="alert">Homepage copy could not be loaded. Showing the built-in introductory copy instead.</p>}
         <div className="hero-kicker"><span className="status-dot" /> Modern engineering, thoughtful delivery</div>
         <h1>{home.item?.title || "Technology that moves business forward."}</h1>
         <p>{home.item?.description || home.item?.summary || "We combine web, mobile, cloud, AI and security expertise to turn complex requirements into fast, useful and scalable digital products."}</p>
@@ -209,7 +209,7 @@ export function HomePage() {
       </div>
     </section>
     <section className="intro-section container" id="intro"><Reveal><div className="intro-statement"><span className="eyebrow">The right stack, the right outcome</span><h2>From interface to infrastructure, <em>everything connects.</em></h2></div><div className="intro-aside"><p>Our team chooses technologies around real product goals - keeping performance, accessibility, security and long-term maintainability at the centre.</p><Link className="text-link" to="/technologies">View our technology capabilities <ArrowUpRight size={16} /></Link></div></Reveal></section>
-    <section className="technology-band"><div className="container"><Reveal className="technology-band-heading"><span className="eyebrow">Technology that delivers</span><h2>Built with a modern, secure <em>technology stack.</em></h2><p>We choose proven tools around every product goal - from interfaces and mobile apps to cloud systems, AI and cybersecurity.</p></Reveal><div className="technology-orbital-art" aria-hidden="true"><span /><i /><b /></div><PageState state={technologies} noun="technologies" showEmpty={false} />{!technologies.loading && !technologies.error && (technologyItems.length ? <TechnologyShowcase items={technologyItems} /> : <p className="quiet-note">Approved technology capabilities will appear here when published.</p>)}<Link className="tech-explore-button" to="/technologies">Explore technologies <span><ArrowUpRight size={16} /></span></Link></div></section>
+    <section className="technology-band"><div className="container"><Reveal className="technology-band-heading"><span className="eyebrow">Technology that delivers</span><h2>Built with a modern, secure <em>technology stack.</em></h2><p>We choose proven tools around every product goal - from interfaces and mobile apps to cloud systems, AI and cybersecurity.</p></Reveal><div className="technology-orbital-art" aria-hidden="true"><span /><i /><b /></div>{technologies.loading && <PageState state={technologies} noun="technologies" showEmpty={false} />}{!technologies.loading && (technologyItems.length ? <TechnologyShowcase items={technologyItems} /> : <p className="quiet-note">Approved technology capabilities will appear here when published.</p>)}<Link className="tech-explore-button" to="/technologies">Explore technologies <span><ArrowUpRight size={16} /></span></Link></div></section>
     <section className="home-tech-grid-section"><div className="container"><SectionHeading eyebrow="Technology for business" title="Digital foundations made for real work." copy="A connected technology approach helps products perform today and evolve confidently tomorrow." /><div className="it-value-grid">
       {[
         [Code2, "Software and product engineering", "We plan and build websites, mobile apps, and digital products around the needs of your customers and team."],
@@ -228,9 +228,9 @@ export function HomePage() {
 
 export function AboutPage() {
   // About copy, team aur testimonials laata hai; missing profile copy ke liye built-in content use hota hai.
-  const [page, setPage] = useState({ item: null, error: "" });
+  const [page, setPage] = useState({ item: null });
   useSeo(page.item?.metadata?.title || "About InnoVixus", page.item?.metadata?.description || "Meet InnoVixus: a digital product and technology partner bringing design, engineering and practical AI together.");
-  useEffect(() => { api("/public/pages/about").then((result) => setPage({ item: result.item, error: "" })).catch((error) => setPage({ item: null, error: error.message })); }, []);
+  useEffect(() => { api("/public/pages/about").then((result) => setPage({ item: result.item })).catch(() => setPage({ item: null })); }, []);
   const team = usePublic("team");
   const testimonials = usePublic("testimonials");
   const content = page.item;
@@ -245,7 +245,6 @@ export function AboutPage() {
       </div>
       <div className="about-hero-scroll" aria-hidden="true"><span>GET TO KNOW US</span><i /></div>
     </section>
-    {page.error && <p className="container content-load-error" role="alert">Company profile content could not be loaded. Showing the built-in overview instead.</p>}
     <section className="about-story-section" id="about-story"><div className="container about-story-grid"><Reveal className="about-story-heading"><span className="eyebrow">Our point of view</span><h2>{content?.title || "Good technology starts with understanding the work."}</h2><span className="about-story-rule" /></Reveal><Reveal className="about-story-copy">{content?.summary && <p>{content.summary}</p>}<p>{content?.description || "Every business has its own customers, constraints and ambitions. We take time to understand those details before choosing a design or technology, then shape a practical path from the first idea to a product people can use."}</p>{content?.body && <p>{content.body}</p>}{content?.image && <img className="detail-cover" src={assetUrl(content.image)} alt="" loading="lazy" />}<Link className="text-link" to="/contact">Explore an idea with us <ArrowUpRight size={16} /></Link></Reveal></div></section>
     {(content?.mission || content?.vision) && <section className="mission-vision-section"><div className="container mission-vision-grid">{content.mission && <Reveal className="mission-vision-reveal"><article className="mission-vision-card"><span className="eyebrow">Our mission</span><p>{content.mission}</p></article></Reveal>}{content.vision && <Reveal className="mission-vision-reveal"><article className="mission-vision-card"><span className="eyebrow">Our vision</span><p>{content.vision}</p></article></Reveal>}</div></section>}
     <section className="about-services-section"><div className="container"><SectionHeading eyebrow="What we bring together" title="A connected team for digital work." copy="Bring the right mix of design and technology together around the outcome you need." /><div className="about-service-grid">{aboutCapabilities.map(({ title, category, copy, icon: Icon }, index) => <Reveal className="about-service-reveal" key={title}><article className="about-service-card"><div className="about-service-meta"><span className="about-service-icon"><Icon size={20} /></span><span className="about-service-category">{category}</span></div><span className="about-service-index">0{index + 1}</span><h3>{title}</h3><p>{copy}</p></article></Reveal>)}</div></div></section>
